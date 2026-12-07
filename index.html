@@ -438,6 +438,23 @@ body.stage #p5-cmp td,body.stage #p5-cmp th{padding:4px 10px}
 #c3-t2,#t4-rank,#c6-log{margin-top:8px}
 body.stage #c3-t2,body.stage #t4-rank,body.stage #c6-log{font-size:18px}
 
+.ptools{display:flex;flex-direction:column}
+.ptool{display:grid;grid-template-columns:205px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:start}
+.ptool:last-child{border-bottom:0}
+.ptool .pctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.ptool .pctl b{white-space:nowrap}
+.ptool .pctl select{padding:2px 6px;font-size:.9rem}
+.ptool .ptxt{font-size:.8rem;color:var(--ink2);line-height:1.45}
+.ptool .pcostt{color:var(--ink);font-weight:700}
+.ptool .peff{color:var(--pdeep)}
+body.stage .ptool .pctl{font-size:19px}
+body.stage .ptool .ptxt{font-size:16px}
+body.stage .ptool .pctl select{font-size:18px}
+@media (max-width:899px){.ptool{grid-template-columns:1fr}}
+
+.ptool input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+.ptools p.c-grey{font-size:.8rem}
+
 </style>
 </head>
 <body>
@@ -788,13 +805,13 @@ body.stage #c3-t2,body.stage #t4-rank,body.stage #c6-log{font-size:18px}
   <div class="step" data-ch="5" data-s="1">
     <p class="fq">組合工具，設計你的方案</p>
     <div class="slot" data-for="shPlan5"></div>
-    <div class="box try"><h3>動手試試</h3><p>調整左右兩站的人力與設備，看地圖上的黃點怎麼移動。</p></div>
-    <details class="more"><summary>看說明</summary><p>每次調整都用同一群客人重新模擬 300 天（亂數種子與第 1 章相同），所以差異只來自你的決策。櫃檯至少 1 人，因為有客人付現金。</p></details>
+    <div class="box try"><h3>動手試試</h3><p>先讀每個工具的功能與預期效果，再勾選組合，看地圖上的黃點怎麼移動。</p></div>
+    <details class="more"><summary>看說明</summary><p>「預期效果」是第 4 章在午餐尖峰、單獨使用該工具時的結果（模擬 1,000 天）。工具組合起來的效果不是單純相加：瓶頸打通後，原本次要的問題才會浮現。</p><p>每次調整都用同一群客人重新模擬 300 天（亂數種子與第 1 章相同），所以差異只來自你的決策。櫃檯至少 1 人，因為有客人付現金。</p></details>
   </div>
   <div class="step" data-ch="5" data-s="2">
     <p class="fq">存三個方案，比一比</p>
-    <div class="slot" data-for="shPlan5"></div>
     <div class="row"><button class="btn" data-save="A">存成方案 A</button><button class="btn" data-save="B">存成方案 B</button><button class="btn" data-save="C">存成方案 C</button><button class="btn" id="p5-clear">清除方案</button></div>
+    <div class="slot" data-for="shPlan5"></div>
     <div class="box try"><h3>動手試試</h3><p>試著存一個「顧客最滿意」、一個「利潤最高」、一個「折衷」的方案。</p></div>
   </div>
   <div class="step" data-ch="5" data-s="3">
@@ -818,6 +835,7 @@ body.stage #c3-t2,body.stage #t4-rank,body.stage #c6-log{font-size:18px}
     <div class="row"><button class="btn primary" id="c6-submit">提交方案</button><span id="c6-status" class="c-grey"></span></div>
     <table class="cmp" id="c6-log"></table>
     <div class="box try"><h3>動手試試</h3><p>先想清楚瓶頸在哪，再提交。不合格也沒關係，調整後再試。</p></div>
+    <details class="more"><summary>看說明：各工具的功能與預期效果</summary><div class="ptools" id="c6-tooldesc"></div><p class="c-grey">預期效果是午餐尖峰情境下單獨使用的結果（第 4 章）；組合使用、換了情境，效果都會不同。</p></details>
   </div>
   <div class="step" data-ch="6" data-s="3">
     <p class="fq">參考答案：前三名的方案</p>
@@ -1782,17 +1800,43 @@ function renderT4map(){
 // 第 5、6 章：方案控制面板
 // ================================================================
 const D5=300;
-function makePlanPanel(host,get,set){
-  const sel=(k,lab,lo,hi,unit)=>`<label class="pf"><span>${lab}</span><select class="sel" data-pk="${k}">${Array.from({length:hi-lo+1},(_,i)=>`<option value="${lo+i}">${lo+i} ${unit}</option>`).join('')}</select></label>`;
-  const chk=(k,lab)=>`<label class="chk pc"><input type="checkbox" data-pk="${k}"> ${lab}</label>`;
-  host.innerHTML=`<div class="pgrid">${sel('c1','櫃檯店員',1,3,'人')}${sel('kiosk','自助點餐機',0,2,'台')}${sel('c2','調理人員',1,4,'人')}</div><div class="pgrid2">${chk('sop','配方 SOP（150）')}${chk('sealer','自動封口機（250）')}${chk('pre','大單預約（250）')}${chk('simplify','菜單簡化（0）')}</div><p class="pcost" data-pcost></p>`;
+// 各工具的功能、成本與預期效果（預期效果取自第 4 章：午餐尖峰、單獨使用、1,000 天）
+const PTOOLS=[
+  {k:'c1',type:'sel',lo:1,hi:3,unit:'人',n:'櫃檯店員',cost:'每人 NT$800',f:()=>`負責點餐與收款；付現金的客人只能找店員，所以至少 1 人。每人每小時約可服務 ${f1(caps(PLAN0).c1)} 位。`,e:'加 1 人'},
+  {k:'kiosk',type:'sel',lo:0,hi:2,unit:'台',n:'自助點餐機',cost:'每台 NT$350',f:()=>'分擔行動支付客人的點餐；比店員慢一點，現金客人不能用。只減輕櫃檯，不減輕調理站。',e:'第 1 台'},
+  {k:'c2',type:'sel',lo:1,hi:4,unit:'人',n:'調理人員',cost:'每人 NT$800',f:()=>`製作飲料，是現況的瓶頸。每人每小時約可做 ${f1(caps(PLAN0).c2/PLAN0.c2)} 單。`,e:'加 1 人'},
+  {k:'sop',type:'chk',n:'配方 SOP',cost:'NT$150／天',f:()=>'標準化配方與動線：每杯平均快 10%，每杯時間的波動減半。'},
+  {k:'sealer',type:'chk',n:'自動封口機',cost:'NT$250／天',f:()=>'封口、搖杯交給機器：每杯固定省 0.3 分鐘。'},
+  {k:'pre',type:'chk',n:'大單預約',cost:'NT$250／天',f:()=>'5 杯以上的大單有一半會事先預約，開店前做好，不佔尖峰的調理產能。'},
+  {k:'simplify',type:'chk',n:'菜單簡化',cost:'NT$0',f:()=>'拿掉最費工的水果茶（每杯 3.5 分）；原本點水果茶的客人 60% 改點奶茶、40% 不買，營收會減少。'}];
+const EFF={};
+function effTxt(t){const r=EFF[t.k];if(!r)return '預期效果：計算中…';
+  return `預期效果（${t.e||'單獨使用'}）：達成率 <b>${sgn(r.da*100)}</b> 點、利潤 <b>${sgnMoney(r.dp)}</b>／天`;}
+function fillEff(done){
+  const ks=PTOOLS.map(t=>t.k).filter(k=>!EFF[k]);if(!ks.length){done&&done();return;}
+  const base=ev4(null),k=ks[0],x=ev4(k);EFF[k]={da:x.ach-base.ach,dp:x.profit-base.profit};
+  $$(`[data-eff="${k}"]`).forEach(el=>el.innerHTML=effTxt(PTOOLS.find(t=>t.k===k)));
+  later(()=>fillEff(done));
+}
+function toolCtl(t){
+  if(t.type==='sel')return `<select class="sel" data-pk="${t.k}" aria-label="${t.n}">${Array.from({length:t.hi-t.lo+1},(_,i)=>`<option value="${t.lo+i}">${t.lo+i} ${t.unit}</option>`).join('')}</select>`;
+  return `<input type="checkbox" data-pk="${t.k}" aria-label="${t.n}">`;
+}
+function toolDescHTML(withCtl){
+  return PTOOLS.map(t=>`<div class="ptool${t.type==='chk'?' isck':''}">${withCtl?`<label class="pctl">${t.type==='chk'?toolCtl(t):''}<b>${t.n}</b>${t.type==='sel'?toolCtl(t):''}</label>`:`<div class="pctl"><b>${t.n}</b></div>`}<div class="ptxt"><span class="pcostt">${t.cost}</span>　${t.f()}<br><span class="peff" data-eff="${t.k}">${effTxt(t)}</span></div></div>`).join('');
+}
+function makePlanPanel(host,get,set,desc){
+  if(desc)host.innerHTML=`<div class="ptools">${toolDescHTML(true)}</div><p class="pcost" data-pcost></p>`;
+  else{const sel=t=>`<label class="pf"><span>${t.n}</span>${toolCtl(t)}</label>`,chk=t=>`<label class="chk pc">${toolCtl(t)} ${t.n}（${t.cost.replace('NT$','').replace('／天','')}）</label>`;
+    host.innerHTML=`<div class="pgrid">${PTOOLS.filter(t=>t.type==='sel').map(sel).join('')}</div><div class="pgrid2">${PTOOLS.filter(t=>t.type==='chk').map(chk).join('')}</div><p class="pcost" data-pcost></p>`;}
   const sync=()=>{const p=get();host.querySelectorAll('[data-pk]').forEach(el=>{if(el.type==='checkbox')el.checked=!!p[el.dataset.pk];else el.value=p[el.dataset.pk];});const lab=COST.labor*(p.c1+p.c2),eq=COST.kiosk*p.kiosk+(p.sop?COST.sop:0)+(p.sealer?COST.sealer:0)+(p.pre?COST.pre:0);host.querySelector('[data-pcost]').innerHTML=`每天人力 ${money(lab)}＋設備 ${money(eq)}＝<b>${money(lab+eq)}</b>`;};
   host.querySelectorAll('[data-pk]').forEach(el=>el.addEventListener('change',()=>{const p={...get()};p[el.dataset.pk]=el.type==='checkbox'?el.checked:+el.value;set(p);sync();}));
   sync();return sync;
 }
 const P5={plan:{...PLAN0},slots:{A:null,B:null,C:null},gw:true};
 const SLOTC={A:COL.pri,B:COL.acc,C:'#2E9D63'};
-const syncP5=makePlanPanel($('#shPlan5'),()=>P5.plan,p=>{P5.plan=p;renderP5();});
+const syncP5=makePlanPanel($('#shPlan5'),()=>P5.plan,p=>{P5.plan=p;renderP5();},true);
+$('#c6-tooldesc').innerHTML=toolDescHTML(false);
 function renderP5(){
   const base=evalP(ENV0,PLAN0,D5),cur=evalP(ENV0,P5.plan,D5),g=P5.gw,pv=r=>g?r.profitG:r.profit;
   $('#p5-tiles').innerHTML=tile('目前方案',planTxt(P5.plan).replace(/・/g,' '),`${srcN(D5)}`)+tile('15 分內取餐',pct(cur.ach),`現況 ${pct(base.ach)}`)+tile('平均總等候',f1(cur.wt),'分')+tile('看了就走',f1(cur.balk),'位／天')+tile('每天利潤',Math.round(cur.profit).toLocaleString(),`含商譽 ${Math.round(cur.profitG).toLocaleString()}`);
@@ -1916,8 +1960,8 @@ function autoAct(ch,s){
   if(ch===2){renderB();if(s<=2)renderCap(s===2);if(s===3)renderTimeline();if(s===4)renderBalkChart();}
   if(ch===3)renderC3(s);
   if(ch===4){if(s===6)renderT4map();else renderT4(s);}
-  if(ch===5)renderP5();
-  if(ch===6)renderC6();
+  if(ch===5){renderP5();later(()=>fillEff());}
+  if(ch===6){renderC6();later(()=>fillEff());}
 }
 function goStep(ch,s){
   ch=Math.max(1,Math.min(CH_MAX,ch));s=Math.max(1,Math.min(STEPS[ch],s));
