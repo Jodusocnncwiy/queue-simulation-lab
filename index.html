@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jodus服務營運模擬互動實驗室｜飲品店的等候線、瓶頸與產能規劃</title>
+<title>Jodus服務營運模擬互動實驗室｜飲品店的等候線、瓶頸與產能規劃（v10）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
 <style>
+
 :root{
   --bg:#FFFFFF; --wash:#F3F0FF; --line:#DDD8F5; --ink:#0A1045; --ink2:#555B7A; --muted:#7C819C;
   --blue:#6C4BEF; --blue-soft:#DDD8F5; --coral:#D61FA3; --coral-soft:#F9DCF0; --hilite:#F9E900;
@@ -37,7 +39,6 @@ nav.tabs button[aria-selected="true"] .n{background:var(--blue);color:#fff}
 /* ---------- 主版面 ---------- */
 main{padding:14px 16px 30px;display:grid;grid-template-columns:1fr;gap:20px}
 main.full .stage{display:none}
-main.swap .side{order:-1}
 .side .scen{grid-template-columns:repeat(3,1fr)}
 .side .plan{grid-template-columns:repeat(6,1fr)}
 .side .plan .pc{grid-column:span 2}
@@ -211,7 +212,6 @@ body.stage nav.tabs button{font-size:19px;padding:8px 8px 11px}
 body.stage .fsbtn{flex:0 0 auto;margin-bottom:10px;font-size:17px}
 body.stage main{flex:1 1 auto;min-height:0;padding:14px 36px 6px;grid-template-columns:1120px 1fr;gap:34px}
 body.stage main.full{grid-template-columns:1fr}
-body.stage main.swap{grid-template-columns:1fr 1120px}
 body.stage #n3-table{font-size:19px}
 body.stage #n3-table th,body.stage #n3-table td{padding:5px 8px}
 body.stage .stage{display:flex;flex-direction:column;min-height:0}
@@ -264,6 +264,180 @@ body.stage main.full .side{overflow:visible}
 body:not(.stage) .fsbtn{display:none}
 @media (max-width:900px){.plan{grid-template-columns:1fr 1fr}.scen{grid-template-columns:1fr}.cards4{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= v06：章節＋步驟 ================= */
+.stepbar{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.stepbar .dots{display:flex;gap:8px;flex:1 1 auto;align-items:center;flex-wrap:wrap}
+.stepbar .dots button{width:15px;height:15px;border-radius:50%;border:2px solid var(--blue);background:#fff;padding:0;cursor:pointer}
+.stepbar .dots button.done{background:var(--blue-soft)}
+.stepbar .dots button.on{background:var(--blue);transform:scale(1.25)}
+#stepTxt{color:var(--ink2);font-size:.88rem;white-space:nowrap}
+.stepbar .sb{white-space:nowrap}
+.step{display:none}
+.step.on{display:block}
+.step h2{font-size:1.3rem;margin:0 0 6px;font-weight:900;line-height:1.35}
+.step h3{font-size:1.05rem;margin:18px 0 6px;font-weight:700}
+.step p{margin:6px 0}
+.step ol,.step ul{margin:4px 0;padding-left:1.35em}
+.step li{margin:3px 0}
+.fq{font-size:1.3rem;font-weight:900;line-height:1.35;margin:2px 0 10px!important;color:var(--ink)}
+.keybig{font-size:1.35rem;font-weight:700;line-height:1.4;background:var(--wash);border-radius:var(--r);padding:8px 16px;margin:8px 0!important}
+.keybig b{font-weight:900}
+.keybox{background:var(--wash);border-radius:var(--r);padding:10px 16px;margin:8px 0!important;line-height:1.6}
+.keyline{font-weight:700;margin:6px 0 10px!important}
+.keyline:empty,.keybig:empty,.keybox:empty{display:none}
+.box.try{background:#FFF9FD;border-color:transparent;border-left:5px solid var(--coral)}
+.box.try h3{color:var(--deep);margin:0 0 4px}
+.box.try p{margin:0 0 6px}
+.box.try .row{margin-top:6px}
+.box.try .presets{margin-top:4px}
+.shared.box{margin:8px 0}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:var(--r);padding:2px 14px;background:#fff}
+details.more summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--ink2)}
+details.more[open]{padding-bottom:12px}
+.sidefoot{margin-top:22px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;line-height:1.5}
+.sidefoot p{margin:6px 0}
+.sidefoot .btn{font-size:.85rem}
+.dim{opacity:.35;transition:opacity .3s}
+.chead{display:flex;align-items:baseline;gap:6px 20px;flex-wrap:wrap;padding:8px 14px 0}
+.chartbox .chead h3{padding:0}
+.side-legend{margin:4px 0 10px}
+.explain .eq{white-space:normal}
+.duo{display:flex;flex-direction:column;gap:10px}
+.utilbox #c-util{padding:30px 40px 10px}
+.tablebox{padding:6px 14px 10px}
+.ph{margin:0 0 6px;font-size:1.05rem}
+.qhead{display:flex;align-items:baseline;gap:6px 20px;flex-wrap:wrap}
+.qhead h2{margin:0}
+.qhead .lead{margin:0;flex:1 1 300px}
+.qhead .score{margin:0}
+main.full .stepbar,main.full .sidefoot{display:none}
+.side .plan{grid-template-columns:1fr 1fr}
+.side .plan .pc,.side .plan .pc:nth-child(-n+2){grid-column:auto}
+.side .scen{grid-template-columns:repeat(3,1fr)}
+#n3-table tr.cur td{background:#FFFBB8}
+#n3-table tr.avg td{font-weight:700;border-top:2px solid var(--ink2)}
+#e-stripbox{flex:0 0 auto}
+
+/* 投影模式 */
+body.stage .brand h1{font-size:34px}
+body.stage nav.tabs button{font-size:20px;padding:8px 9px 11px}
+body.stage .side{font-size:22px}
+body.stage .fq{font-size:32px}
+body.stage .keybig{font-size:34px}
+body.stage .keybox{font-size:22px}
+body.stage .stepbar .btn{font-size:20px;min-height:44px}
+body.stage #stepTxt{font-size:18px}
+body.stage .box.try h3{font-size:20px}
+body.stage details.more summary,body.stage details.grad summary{font-size:20px}
+body.stage .sidefoot{font-size:15px}
+body.stage .sidefoot .btn{font-size:16px;min-height:36px}
+body.stage .side-legend{font-size:18px}
+body.stage .ph{font-size:22px}
+body.stage .duo{flex:1 1 auto;min-height:0}
+body.stage .duo>.chartbox{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
+body.stage .duo svg.ch{flex:1 1 auto;min-height:0;height:100%}
+body.stage .utilbox .ubar{font-size:26px;grid-template-columns:7em 1fr 4.5em;margin:34px 0}
+body.stage .utilbox .ubar .track{height:40px}
+body.stage .utilbox .ubar .hl{font-size:18px;top:-30px}
+body.stage .logbox{display:flex;flex-direction:column;min-height:160px}
+body.stage .logbox .tablewrap{flex:1 1 auto;min-height:0}
+body.stage #h-log{font-size:18px}
+body.stage pre.card-out{font-size:19px;line-height:1.55}
+body.stage #h-checks .chip{font-size:20px}
+body.stage .step .scen label{font-size:20px;padding:8px 12px}
+body.stage .step .plan .pc{font-size:20px}
+body.stage .step .plan .pc .d{font-size:16px}
+body.stage .explain .eq{font-size:18px}
+body.stage .explain p{font-size:19px;line-height:1.5}
+body.stage #n3-table{font-size:18px}
+body.stage #n3-table th,body.stage #n3-table td{padding:5px 6px}
+body.stage .qhead h2{font-size:34px}
+body.stage main.full .stage{display:none}
+body.stage main.full .side{overflow-y:auto}
+body.stage #quizBox{margin-top:6px}
+body.stage .tiles .tile .v{font-size:28px}
+@media (max-width:900px){.side .scen{grid-template-columns:1fr}#stepTxt{display:none}}
+#r-guess-out:empty{display:none}
+.st{font-size:.8em;margin:4px 0 0!important}
+body.stage .q h3{font-size:22px}
+body.stage .q .opts button{font-size:20px;padding:9px 14px}
+body.stage .q .exp{font-size:18px}
+body.stage .q{padding:14px 18px}
+
+/* v07：字幕空間、三天紀錄 */
+body.stage main{padding-bottom:130px}
+.n3rec{margin:10px 0}
+.n3h{font-weight:700;margin:0 0 4px!important}
+.n3note{margin:4px 0 0!important;font-size:.85em}
+body.stage .n3rec #n3-table{font-size:17px}
+body.stage .n3rec #n3-table th,body.stage .n3rec #n3-table td{padding:3px 6px}
+body.stage .n3h{font-size:20px}
+body.stage .explain .eq{font-size:17px;padding:4px 10px;margin:4px 0}
+body.stage .explain p{font-size:18px;line-height:1.45;margin:4px 0}
+body.stage .tablebox{flex:0 0 auto}
+
+/* ===== v10 新增 ===== */
+.setcard{background:var(--wash);border:1.5px solid var(--line)}
+.setcard .sethead{font-weight:700;margin:0 0 4px}
+.setcard .setlist{margin:0 0 6px;padding-left:1.2em}
+.setcard .setlist li{margin:2px 0}
+body.stage .setcard{font-size:19px}
+.box.note{background:#FFFBE0;border:1.5px solid #EED96A}
+.box.note h3{color:var(--warnT)}
+.box.guess .row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.box.guess .row b{min-width:8.5em}
+.box.guess input{width:6em}
+.wip{align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-size:26px;display:flex}
+#s-table tr.balkrow td{color:var(--muted)}
+#s-table tr.balkrow td:nth-child(n+4){font-style:italic}
+.scorewrap{overflow:auto}
+#scorecard{font-size:20px}
+.sc-head{font-size:28px;font-weight:900;margin:4px 0 14px}
+.sc-head span{font-size:18px;font-weight:500;color:var(--ink2);margin-left:8px}
+.sc-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:26px}
+.sc-col{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 20px}
+.sc-col h4{margin:0 0 10px;font-size:22px;color:var(--pdeep)}
+.sc-big{display:flex;flex-direction:column;align-items:flex-start;background:var(--wash);border-radius:12px;padding:10px 16px;margin-bottom:12px}
+.sc-big span{font-size:54px;font-weight:900;line-height:1.1}
+.sc-big.bad span{color:var(--bad)}.sc-big.good span{color:var(--good)}
+.sc-big small{font-size:17px;color:var(--ink2)}
+table.sc-t{width:100%;border-collapse:collapse}
+table.sc-t td,table.sc-t th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.sc-t td:first-child{text-align:left;color:var(--ink2)}
+table.sc-t th{font-size:17px;color:var(--ink2);font-weight:500}
+table.sc-t tr.sum td{font-weight:900;color:var(--ink);border-top:2px solid var(--ink2)}
+table.sc-t tr.gw td{color:var(--deep)}
+table.sc-t tr.sum2 td{font-weight:900;color:var(--deep);border-top:2px solid var(--deep)}
+@media (max-width:899px){.sc-grid{grid-template-columns:1fr}.sc-big span{font-size:40px}#scorecard{font-size:16px}}
+
+.srcnote{font-size:.85rem;color:var(--ink2);margin:6px 0 0}
+body.stage .srcnote{font-size:16px;margin:8px 0 2px}
+body.stage .n3rec table.cmp{font-size:17px}
+body.stage .n3rec table.cmp th,body.stage .n3rec table.cmp td{padding:4px 6px}
+.n3rec table.cmp tr.cur td{background:#FFFBB8}
+#scorecard{font-size:23px}
+.sc-big span{font-size:72px}
+table.sc-t td,table.sc-t th{padding:11px 8px}
+
+.seg.wrap{flex-wrap:wrap;border-radius:14px}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.optgrid .btn{justify-content:flex-start;text-align:left}
+.planbox .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.planbox .pgrid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.planbox .pf{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--ink2)}
+.planbox .pcost{margin:8px 0 0;color:var(--ink2)}
+body.stage .planbox{font-size:19px}
+body.stage .planbox .pf{font-size:17px}
+.cmpwrap{margin:8px 0}
+table.cmp.big{width:100%}
+body.stage table.cmp.big{font-size:21px}
+body.stage table.cmp.big td,body.stage table.cmp.big th{padding:7px 12px}
+body.stage #p5-cmp{font-size:18px}
+body.stage #p5-cmp td,body.stage #p5-cmp th{padding:4px 10px}
+#c3-t2,#t4-rank,#c6-log{margin-top:8px}
+body.stage #c3-t2,body.stage #t4-rank,body.stage #c6-log{font-size:18px}
+
 </style>
 </head>
 <body>
@@ -271,458 +445,560 @@ body:not(.stage) .fsbtn{display:none}
 <header class="top">
   <div class="brand">
     <h1>Jodus服務營運模擬互動實驗室</h1>
-    <p>飲品店：多請一個人，顧客能少等幾分鐘？</p>
+    <p>飲品店的午餐尖峰：多請一個人、買一台機器，值得嗎？</p>
   </div>
-  <nav class="tabs" role="tablist" aria-label="單元步驟">
-    <button role="tab" data-tab="1" aria-selected="true"><span class="n">1</span>一晚營運</button>
-    <button role="tab" data-tab="2" aria-selected="false"><span class="n">2</span>重複模擬</button>
-    <button role="tab" data-tab="3" aria-selected="false"><span class="n">3</span>來客間隔</button>
-    <button role="tab" data-tab="4" aria-selected="false"><span class="n">4</span>服務時間</button>
-    <button role="tab" data-tab="5" aria-selected="false"><span class="n">5</span>瓶頸與利用率</button>
-    <button role="tab" data-tab="6" aria-selected="false"><span class="n">6</span>方案比較</button>
-    <button role="tab" data-tab="7" aria-selected="false"><span class="n">7</span>挑戰任務</button>
-    <button role="tab" data-tab="8" aria-selected="false"><span class="n">8</span>自我檢測</button>
+  <nav class="tabs" aria-label="章節">
+    <button data-ch="1" aria-selected="true"><span class="n">1</span>營運模擬</button>
+    <button data-ch="2" aria-selected="false"><span class="n">2</span>瓶頸診斷</button>
+    <button data-ch="3" aria-selected="false"><span class="n">3</span>需求與服務</button>
+    <button data-ch="4" aria-selected="false"><span class="n">4</span>管理工具</button>
+    <button data-ch="5" aria-selected="false"><span class="n">5</span>方案設計</button>
+    <button data-ch="6" aria-selected="false"><span class="n">6</span>挑戰任務</button>
+    <button data-ch="7" aria-selected="false"><span class="n">7</span>自我檢測</button>
   </nav>
   <button class="btn fsbtn" id="fsBtn" title="全螢幕（F 鍵）">全螢幕</button>
 </header>
 
 <main id="main">
-<!-- ======================= 左側：圖表區 ======================= -->
-<section class="stage" aria-label="操作區">
+<section class="stage" aria-label="圖表區">
 
-  <!-- 1 一晚營運 -->
+  <!-- 1 營運模擬 -->
   <div class="pane on" data-pane="1">
-    <div class="row ctrl">
+    <div class="row ctrl" data-show="1 2 3 4 5">
       <button class="btn primary" id="s-play">播放</button>
-      <button class="btn" id="s-step">下一步</button>
-      <select class="sel" id="s-speed" aria-label="播放速度"><option value="0.5">每秒 0.5 分鐘</option><option value="1">每秒 1 分鐘</option><option value="2" selected>每秒 2 分鐘</option><option value="5">每秒 5 分鐘</option><option value="15">每秒 15 分鐘</option></select>
+      <button class="btn" id="s-step">下一個事件</button>
+      <select class="sel" id="s-speed" aria-label="播放速度"><option value="1">每秒 1 分鐘</option><option value="2">每秒 2 分鐘</option><option value="5" selected>每秒 5 分鐘</option><option value="10">每秒 10 分鐘</option></select>
       <button class="btn" id="s-restart">重播</button>
-      <span class="seg" role="group" aria-label="選擇哪一晚" id="n3-seg"><button class="on" data-night="0">第 1 晚</button><button data-night="1">第 2 晚</button><button data-night="2">第 3 晚</button></span>
+      <span class="seg" role="group" aria-label="選擇哪一天" id="n3-seg"><button class="on" data-night="0">第 1 天</button><button data-night="1">第 2 天</button><button data-night="2">第 3 天</button></span>
       <span class="seg" role="group" aria-label="顯示方式" style="margin-left:auto"><button class="on" data-v1="anim">店面動畫</button><button data-v1="table">事件計算表</button></span>
     </div>
-    <div class="canvaswrap" id="v1-anim"><canvas id="s-canvas" width="1120" height="660" aria-label="Jodus 飲品店一晚的營運動畫"></canvas></div>
-    <div id="v1-table" hidden>
-      <div class="tablewrap"><table class="calc" id="s-table"></table></div>
-      <div class="row"><span class="c-grey" style="font-size:.9em">時間為「時:分:秒」，等候為「分:秒」。黃底＝正在排隊，淡紫底＝正在接受服務，亮黃列＝目前選取的顧客。</span>
-        <span style="margin-left:auto" class="row"><button class="btn" id="s-copy">複製 CSV</button><button class="btn" id="s-dl">下載 CSV</button></span></div>
-    </div>
-    <div class="legend" id="v1-legend">
-      <span><i style="background:#DDF3E7;border:2px solid var(--good)"></i>已等 5 分鐘以內（開心）</span>
-      <span><i style="background:#FFF1CC;border:2px solid var(--warn)"></i>5～10 分鐘（有點不耐）</span>
-      <span><i style="background:#FDE0DD;border:2px solid var(--bad)"></i>超過 10 分鐘（冒汗）</span>
-      <span><i class="sq" style="background:var(--blue)"></i>店員忙碌中</span>
-      <span><i style="background:var(--hilite)"></i>目前選取</span><span><i style="background:var(--coral)"></i>頭旁數字＝點了幾杯</span>
-    </div>
-    <div class="tiles" id="s-live"></div>
+    <div class="tiles" id="s-live" data-show="1 2 3 4 5"></div>
+    <div class="canvaswrap" id="v1-anim" data-show="1 2 3 4 5"><canvas id="s-canvas" width="1120" height="660" aria-label="Jodus 飲品店一天中午的營運動畫"></canvas></div>
+    <div id="v1-table" hidden><div class="tablewrap"><table class="calc" id="s-table"></table></div></div>
+    <div class="tiles" id="r-tiles" data-show="6"></div>
+    <div class="chartbox grow" data-show="6"><div class="chead"><h3>每一天的平均總等候（分鐘）</h3><div class="legend" id="r-legend"></div></div><svg class="ch" id="r-hist" viewBox="0 0 1120 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox" data-show="6"><div class="chead"><h3>累計平均：天數越多越穩定</h3></div><svg class="ch" id="r-run" viewBox="0 0 1120 250" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="grow scorewrap" data-show="7"><div id="scorecard"></div></div>
   </div>
 
-  <!-- 2 重複模擬 -->
+  <!-- 2 瓶頸診斷 -->
   <div class="pane" data-pane="2">
-    <div class="tiles" id="r-tiles"></div>
-    <div class="chartbox grow"><h3>每一晚的平均總等候時間（分鐘）</h3><svg class="ch" id="r-hist" viewBox="0 0 1120 360" preserveAspectRatio="xMidYMid meet"></svg></div>
-    <div class="legend" id="r-legend"></div>
-    <div class="chartbox grow"><h3>累計平均數逐漸穩定</h3><svg class="ch" id="r-run" viewBox="0 0 1120 290" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="tiles" id="b-tiles"></div>
+    <p class="srcnote" id="b-src"></p>
+    <div class="chartbox grow" data-show="1 2"><div class="chead"><h3 id="b-cap-title">每小時：來客數 vs. 各站產能</h3><div class="legend"><span><i class="sq" style="background:#B8B0D9"></i>來客（位/時）</span><span><i class="sq" style="background:var(--blue)"></i>櫃檯產能</span><span><i class="sq" style="background:var(--coral)"></i>調理產能</span></div></div><svg class="ch" id="b-cap" viewBox="0 0 1120 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="3"><div class="chead"><h3 id="b-time-h">一天之中，什麼時候最塞？</h3><div class="legend"><span><i class="ln" style="background:var(--coral)"></i>這段時間到店顧客的平均總等候（分）</span><span><i class="ln" style="background:var(--blue)"></i>店內人數（人）</span></div></div><svg class="ch" id="b-time" viewBox="0 0 1120 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="4"><div class="chead"><h3 id="b-balk-h">看了就走的客人：什麼時候走掉？</h3></div><svg class="ch" id="b-balk" viewBox="0 0 1120 560" preserveAspectRatio="xMidYMid meet"></svg></div>
   </div>
 
-  <!-- 3 來客間隔 -->
+  <!-- 3–7 製作中 -->
+  <!-- 3 需求與服務 -->
   <div class="pane" data-pane="3">
-    <div class="row ctrl">
-      <span class="seg" role="group" aria-label="圖的種類"><button class="on" data-v4="hist">間隔時間的分配</button><button data-v4="inv">亂數怎麼變成間隔</button><button data-v4="pois">每小時來幾位</button></span>
-    </div>
-    <div class="tiles" id="e-tiles"></div>
-    <div class="chartbox grow"><svg class="ch" id="e-chart" viewBox="0 0 1120 560" preserveAspectRatio="xMidYMid meet"></svg></div>
-    <div class="chartbox"><svg class="ch" id="e-strip" viewBox="0 0 1120 128"></svg></div>
+    <div class="tiles" id="c3-tiles"></div>
+    <div class="chartbox" data-show="1 2"><div class="chead"><h3 id="c3-strip-h">一天裡，客人什麼時候到？</h3></div><svg class="ch" id="c3-strip" viewBox="0 0 1120 210" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="1 2"><div class="chead"><h3>每 10 分鐘到了幾位？（同一天）</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>平均每 10 分鐘的人數</span></div></div><svg class="ch" id="c3-bins" viewBox="0 0 1120 380" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="3"><div class="chead"><h3 id="c3-dens-h">一杯奶茶要做多久？（平均 2.2 分鐘，抽 4,000 杯）</h3></div><svg class="ch" id="c3-dens" viewBox="0 0 1120 330" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox" data-show="3"><div class="chead"><h3 id="c3-dbar-h">六種分配的平均總等候</h3></div><svg class="ch" id="c3-dbar" viewBox="0 0 1120 270" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="4"><div class="chead"><h3>一張訂單要做多久？（抽 4,000 單）</h3><div class="legend"><span><i class="sq" style="background:var(--blue)"></i>每單 1–6 杯（現況）</span><span><i class="sq" style="background:var(--coral)"></i>每單 2–3 杯</span></div></div><svg class="ch" id="c3-order" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="5 6"><div class="chead"><h3 id="c3-water-h">波動一層一層加上去：平均總等候</h3></div><svg class="ch" id="c3-water" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid meet"></svg></div>
   </div>
 
-  <!-- 4 服務時間 -->
+  <!-- 4 管理工具 -->
   <div class="pane" data-pane="4">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="chartbox"><h3>① 每單點幾杯？</h3><svg class="ch" id="k-cups" viewBox="0 0 550 250"></svg></div>
-      <div class="chartbox"><h3>② 每單調理時間＝每杯時間加總</h3><svg class="ch" id="k-order" viewBox="0 0 550 262"></svg></div>
-    </div>
-    <div class="chartbox grow"><h3 id="d-title">③ 每杯調理時間的四種分配</h3><svg class="ch" id="d-chart" viewBox="0 0 1120 300" preserveAspectRatio="xMidYMid meet"></svg></div>
-    <div class="chartbox"><h3>④ 換成這種分配，顧客平均總等候多久？（各模擬 300 晚，其他為預設值）</h3><svg class="ch" id="d-bars" viewBox="0 0 1120 270"></svg></div>
+    <p class="srcnote" id="t4-src"></p>
+    <div class="cmpwrap" data-show="1 2 3 4 5"><table class="cmp big" id="t4-cmp"></table></div>
+    <div class="chartbox grow" data-show="1 2 3 4 5"><div class="chead"><h3>每一天的服務達成率</h3><div class="legend" id="t4-leg"></div></div><svg class="ch" id="t4-hist" viewBox="0 0 1120 330" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chartbox grow" data-show="6"><div class="chead"><h3>七個工具：顧客面 vs. 財務面（和現況比較）</h3></div><svg class="ch" id="t4-map" viewBox="0 0 1120 760" preserveAspectRatio="xMidYMid meet"></svg></div>
   </div>
 
-  <!-- 5 瓶頸與利用率 -->
+  <!-- 5 方案設計 -->
   <div class="pane" data-pane="5">
-    <div class="chartbox"><h3>流程與產能（每小時可以服務幾位）</h3><svg class="ch flowsvg" id="u-flow" viewBox="0 0 1120 300"></svg></div>
-    <div class="chartbox grow"><h3>來客量與等候時間：為什麼等候會突然暴增？</h3><svg class="ch" id="u-sweep" viewBox="0 0 1120 470" preserveAspectRatio="xMidYMid meet"></svg></div>
-    <div class="legend"><span><i class="ln" style="background:var(--blue)"></i>平均總等候（每個點模擬 120 晚）</span><span><i style="background:var(--coral)"></i>目前的來客量</span><span><i class="ln" style="background:var(--ink2)"></i>瓶頸利用率達 100% 的來客量</span></div>
+    <div class="tiles" id="p5-tiles"></div>
+    <div class="chartbox grow"><div class="chead"><h3 id="p5-map-h">方案地圖：服務達成率 vs. 每天利潤</h3><div class="legend" id="p5-leg"></div></div><svg class="ch" id="p5-map" viewBox="0 0 1120 400" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="cmpwrap"><table class="cmp" id="p5-cmp"></table></div>
   </div>
 
-  <!-- 6 方案比較 -->
+  <!-- 6 挑戰任務 -->
   <div class="pane" data-pane="6">
-    <div class="chartbox" style="padding:6px 14px 10px">
-      <table class="cmp" id="c-table"></table>
-      <p id="c-diff" style="margin:8px 0 0"></p>
-    </div>
-    <div class="row"><span class="seg" role="group" aria-label="圖的種類"><button class="on" data-v7="hist">每晚平均等候的分配</button><button data-v7="util">各站利用率</button></span><span class="c-grey" id="c-status"></span></div>
-    <div class="chartbox grow" id="c-histbox"><svg class="ch" id="c-hist" viewBox="0 0 1120 440" preserveAspectRatio="xMidYMid meet"></svg></div>
-    <div class="chartbox grow" id="c-utilbox" hidden style="padding:30px 24px 10px"><div id="c-util"></div><p class="c-grey" style="margin-top:14px">利用率＝平均服務時間 ÷（人數 × 平均來客間隔）。黑色直線是 100%：接近它，任何一點波動都會累積成長長的隊伍；超過它，隊伍會越排越長。</p></div>
-    <div class="legend"><span><i class="sq" style="background:var(--blue)"></i>A 方案</span><span><i class="sq" style="background:var(--coral)"></i>B 方案</span></div>
-  </div>
-
-  <!-- 7 挑戰任務 -->
-  <div class="pane" data-pane="7">
-    <div><h3 style="margin:0 0 6px">檢驗結果</h3><div id="h-checks"></div></div>
-    <div class="tiles" id="h-tiles"></div>
-    <div><h3 style="margin:4px 0 6px">方案摘要卡</h3><pre class="card-out" id="h-card"></pre>
-      <div class="row"><button class="btn" id="h-copy">複製摘要卡</button><span class="c-grey" id="h-copied" aria-live="polite"></span></div></div>
-    <div class="grow" style="min-height:140px"><h3 style="margin:4px 0 6px">本次嘗試紀錄</h3><div class="tablewrap" style="flex:1 1 auto;min-height:0"><table class="calc" id="h-log"></table></div></div>
+    <div class="tiles" id="c6-tiles"></div>
+    <div class="chartbox grow" data-show="1 2"><div class="chead"><h3 id="c6-map-h">你提交的方案</h3></div><svg class="ch" id="c6-map" viewBox="0 0 1120 640" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="grow scorewrap" data-show="3"><div id="c6-ref"></div></div>
   </div>
 </section>
 
-<!-- ======================= 右側：說明 ======================= -->
-<section class="side">
-
-  <!-- ---------- 1 ---------- -->
-  <div class="panel on" data-panel="1">
-    <h2>一晚的營運：排隊是怎麼形成的？</h2>
-    <p class="lead" style="margin-top:0">調整設定，用同一組設定試三晚，比較結果。</p>
-    <div class="box" style="margin-top:8px">
-      <div class="sl-row"><span>平均來客間隔</span><input type="range" id="o-arr" min="0.5" max="6" step="0.1" value="2.5" aria-label="平均來客間隔（分鐘）"><output id="o-arr-o"></output></div>
-      <div class="sl-row"><span>每杯調理時間</span><input type="range" id="o-prep" min="1" max="4" step="0.02" value="2.3" aria-label="每杯平均調理時間（分鐘）"><output id="o-prep-o"></output></div>
-      <div class="row" style="margin-top:4px"><label for="o-c1">櫃檯</label><select class="sel" id="o-c1"><option selected>1</option><option>2</option><option>3</option></select><span>人</span>
-        <label for="o-c2" style="margin-left:14px">調理</label><select class="sel" id="o-c2"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select><span>人</span></div>
-      <p class="c-grey" id="o-note" style="margin-bottom:2px"></p>
-      <div id="o-chips"></div>
-    </div>
-    <div class="box guess" style="padding:8px 14px">
-      <div class="row"><b>先猜：平均總等候幾分鐘？</b><input type="number" id="s-guess" min="0" max="120" step="0.5" placeholder="分鐘" aria-label="你猜的平均總等候（分鐘）"><button class="btn coral" id="s-end">直接看整晚結果</button></div>
-      <p class="feedback" id="s-guess-out" style="margin:4px 0 0;min-height:0"></p>
-    </div>
-    <div class="box">
-      <h3>三晚的結果比較（分鐘）</h3>
-      <p class="c-grey" id="n3-set" style="margin-top:0"></p>
-      <table class="cmp" id="n3-table"></table>
-      <p id="n3-note" style="margin-bottom:0"></p>
-    </div>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>先播放第 1 晚（或按「直接看整晚結果」），結果會記到上面的表格。</li>
-        <li>換第 2、3 晚：設定完全一樣，三晚的等候差多少？</li>
-        <li>把調理人數改成 3 人，或把每杯調理時間拉長，再試三晚。</li>
-      </ol>
-    </div>
-    <details class="fold"><summary>點選的顧客：時間怎麼算？</summary><div id="s-explain"></div></details>
+<section class="side" id="side">
+  <div class="stepbar" id="stepbar">
+    <button class="btn sb" id="prevStep" aria-label="上一步">◀</button>
+    <div class="dots" id="dots"></div>
+    <span id="stepTxt"></span>
+    <button class="btn primary sb" id="nextStep">下一步 ▶</button>
   </div>
 
-  <!-- ---------- 2 ---------- -->
-  <div class="panel" data-panel="2">
-    <h2>重複模擬：做自己的實驗</h2>
-    <p class="lead">第 1 頁的三晚結果差很多，就像擲骰子只擲幾次，看不出真正的分配。用同一組設定模擬很多晚，才看得出整體的樣子。</p>
-    <div class="box wash">
-      <p style="margin:0"><b>目前設定（來自第 1 頁）</b></p>
-      <p id="r-set" style="margin:4px 0 8px"></p>
-      <button class="btn" id="r-back">回第 1 頁調整設定</button>
-    </div>
-    <div class="box">
-      <div class="row">
-        <button class="btn primary" data-rep="1">再模擬 1 晚</button><button class="btn" data-rep="10">10 晚</button><button class="btn" data-rep="100">100 晚</button><button class="btn" data-rep="to1000">模擬到 1,000 晚</button><button class="btn" id="r-reset">清除</button>
-      </div>
-      <p style="margin-bottom:0">「等太久」＝超過 <input type="number" id="r-thr" min="1" max="60" step="1" value="10" aria-label="等太久的門檻（分鐘）" style="width:4.2em"> 分鐘</p>
-    </div>
-    <p class="c-grey">在第 1 頁改設定後回到這裡，原本的結果會變成灰色的「上一次實驗」，新設定自動重跑同樣的晚數，兩次疊在一起比較。</p>
+  <!-- ===== 第 1 章 營運模擬 ===== -->
+  <div class="step" data-ch="1" data-s="1">
+    <p class="fq">先猜：中午這三小時，客人平均要等幾分鐘？</p>
+    <div class="slot" data-for="shSet"></div>
     <div class="box guess">
-      <h3>先猜一猜</h3>
-      <p>如果承諾顧客「10 分鐘內取餐」，大約有多少比例的顧客會等超過 10 分鐘？</p>
-      <div class="row"><input type="number" id="r-guess" min="0" max="100" step="1" placeholder="%" aria-label="你猜的比例（%）"><span>%</span><button class="btn coral" id="r-guess-btn">對照模擬結果</button></div>
-      <p class="feedback" id="r-guess-out"></p>
+      <div class="row"><b>平均總等候</b><input type="number" id="s-guess" min="0" max="120" step="0.5" placeholder="分鐘" aria-label="你猜的平均總等候（分鐘）"><span>分鐘</span></div>
+      <div class="row"><b>看了就走的客人</b><input type="number" id="s-guess2" min="0" max="80" step="1" placeholder="人" aria-label="你猜有幾位客人看了就走"><span>人</span></div>
     </div>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>按「模擬到 1,000 晚」，看右下的累計平均數：前 20 晚上下亂跳，之後慢慢穩定，這就是大數法則。</li>
-        <li>回第 1 頁把調理人數改成 3 人，再回來看：灰色（2 人）和紫色（3 人）的分配差多少？</li>
-        <li>把「等太久」的門檻改成 15 分鐘，比例會掉多少？</li>
-      </ol>
+    <div class="box try"><h3>動手試試</h3><p>兩個都猜一個數字，再按「下一步」開店。</p></div>
+    <details class="more"><summary>看說明：這家店的現況</summary>
+      <p>一家位在辦公商圈的飲品店，中午 11:00–14:00 營業。12 點到 1 點是午餐尖峰，來客是前後時段的 2 倍。</p>
+      <p>客人到店 → 在櫃檯排隊點餐、付款（現金或行動支付）→ 拿號碼牌到取餐區等飲料 → 取餐離開。<b>總等候＝點餐等候＋等餐等候</b>。</p>
+      <p>店裡人太多時，有些客人看一眼就走了，這一章後面會看到。</p>
+    </details>
+  </div>
+
+  <div class="step" data-ch="1" data-s="2">
+    <p class="fq">開店了：隊伍是怎麼形成的？</p>
+    <p class="feedback keyline" id="s-guess-out"></p>
+    <div class="legend side-legend" id="v1-legend">
+      <span><i style="background:#DDF3E7;border:2px solid var(--good)"></i>等 5 分內</span>
+      <span><i style="background:#FFF1CC;border:2px solid var(--warn)"></i>5～10 分</span>
+      <span><i style="background:#FDE0DD;border:2px solid var(--bad)"></i>超過 10 分</span>
+      <span><i style="background:var(--coral)"></i>頭旁數字＝杯數</span>
     </div>
-    <h3>管理意涵</h3>
-    <p>「平均等候 7 分鐘」不等於「每位顧客都等 7 分鐘」。直方圖往右拖著長尾巴：有些晚上特別糟，有些顧客會等非常久。服務承諾（例如「10 分鐘取餐，逾時折價」）要依據<strong>尾端風險</strong>來訂，不是平均數。</p>
+    <div class="slot" data-for="shN3"></div>
+    <div class="box try"><h3>動手試試</h3><p>注意 12 點以後的隊伍。想快轉就按：</p><div class="row"><button class="btn coral" id="s-end">直接看整天結果</button></div></div>
+    <details class="more"><summary>看說明</summary>
+      <p>進入這一步會自動從 11:00 開始播放（每秒 5 分鐘，約 40 秒播完）。店員戴紫色帽子＝正在忙；閉眼打瞌睡＝沒有客人。</p>
+      <p>左上的「下一個事件」會停在下一位客人到達、開始或完成服務的時刻，適合一格一格講解。</p>
+    </details>
+  </div>
+
+  <div class="step" data-ch="1" data-s="3">
+    <p class="fq">這位客人為什麼等這麼久？</p>
+    <div class="explain" id="s-explain"></div>
+    <div class="slot" data-for="shN3"></div>
+    <div class="box try"><h3>動手試試</h3><p>點畫面上任何一位客人，或切到「事件計算表」點一列。</p></div>
+    <details class="more"><summary>看說明：事件計算表與 CSV</summary>
+      <p>關鍵只有一條規則：<b>開始服務＝MAX(輪到我的時間, 店員空出的時間)</b>，Excel 也能用同樣的公式重算。</p>
+      <p>黃底＝正在排隊，淡紫底＝正在接受服務，亮黃列＝目前選取的客人，灰字＝看了就走。</p>
+      <div class="row"><button class="btn" id="s-copy">複製 CSV</button><button class="btn" id="s-dl">下載 CSV</button></div>
+    </details>
+  </div>
+
+  <div class="step" data-ch="1" data-s="4">
+    <p class="fq">為什麼有人看了一眼就走？</p>
+    <p class="keybig" id="s-balk-key"></p>
+    <div class="explain" id="s-balk-explain"></div>
+    <div class="slot" data-for="shN3"></div>
+    <div class="box try"><h3>動手試試</h3><p>看門口：一進門看到人太多，掉頭就走的客人。</p></div>
+    <details class="more"><summary>看說明：離開的規則</summary>
+      <p>店裡等候的人（排隊點餐＋等飲料）超過 8 人時，新來的客人開始有人放棄：每多 1 人，離開的機率多約 7%，15 人時約一半，最多 90%。</p>
+      <p>這些客人沒有花到等候時間，但這筆生意就沒了。對店家來說，<b>排隊不只是客人的問題，也是營收的問題</b>。</p>
+    </details>
+  </div>
+
+  <div class="step" data-ch="1" data-s="5">
+    <p class="fq">同樣的設定，每天的結果一樣嗎？</p>
+    <div class="box try"><h3>動手試試</h3><p>一次算完三天，比較三天的數字。</p><div class="row"><button class="btn coral" id="n3-all">三天一次算完</button></div></div>
+    <div class="slot" data-for="shN3"></div>
+    <details class="more"><summary>看說明</summary>
+      <p>三天的設定完全一樣，只是客人來的時間、點的品項和杯數不一樣。服務達成率＝15 分鐘內拿到飲料的客人 ÷ 所有到店的客人（含看了就走的）。</p>
+    </details>
+  </div>
+
+  <div class="step" data-ch="1" data-s="6">
+    <p class="fq">跑 1,000 天，結果穩定了嗎？</p>
+    <p class="keybig" id="r-key"></p>
+    <div class="slot" data-for="shRep"></div>
+    <div class="slot" data-for="shRec"></div>
+    <div class="box try"><h3>動手試試</h3><p>依序按 1、50、200、1,000 天，看平均和區間怎麼變；最後按 🎲 換一群客人。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>一天不夠，所以讓電腦用同樣的設定模擬很多天。天數越多，累計平均越穩定（大數法則）。進入這一步時畫面是空的，請自己按天數按鈕開始。淡紫色帶狀是 95% 信賴區間。</p>
+      <p><b>亂數種子</b>：同一個種子＝同一群客人。上課時大家都用 17，數字就會和老師一樣；按 🎲 會換一組新的客人。</p>
+    </details>
     <details class="grad"><summary>研究所延伸：平均數的 95% 信賴區間</summary>
-      <p>每一晚的平均總等候 \(\bar{W}_k\) 視為一個觀察值，\(n\) 晚的平均與信賴區間為：</p>
       <p style="text-align:center">$$\bar{W}\pm 1.96\,\frac{s}{\sqrt{n}}$$</p>
-      <p>區間寬度和 \(\sqrt{n}\) 成反比：想把區間縮小一半，模擬晚數要變成 4 倍。這也是模擬研究決定「要跑幾次」的依據。</p>
+      <p>區間寬度和 \(\sqrt{n}\) 成反比：想把區間縮小一半，模擬天數要變成 4 倍。</p>
       <p class="num" id="r-ci-note"></p>
     </details>
   </div>
 
-  <!-- ---------- 3 ---------- -->
-  <div class="panel" data-panel="3">
-    <h2>來客間隔時間設定</h2>
-    <p class="lead">顧客什麼時候進門，沒有人能事先知道。如果平均每 2.5 分鐘來 1 位（每小時 24 位），「前後兩位顧客的間隔」通常用<strong>指數分配</strong>（exponential distribution）描述。</p>
-    <div class="box">
-      <div class="sl-row"><span>平均間隔 μ</span><input type="range" id="e-mu" min="0.5" max="6" step="0.5" value="2.5" aria-label="平均來客間隔（分鐘）"><output id="e-mu-o"></output></div>
-      <p class="c-grey" id="e-mu-note" style="margin:0"></p>
-      <div class="row" id="e-btns" style="margin-top:8px"></div>
-    </div>
-    <h3>機率密度函數</h3>
-    <p style="text-align:center">$$f(x)=\frac{1}{\mu}\,e^{-x/\mu},\quad x\ge 0$$</p>
-    <p>平均數 = μ，標準差也 = μ。曲線在 0 最高、往右一路遞減，拖著長長的尾巴。</p>
-    <div class="box wash">
-      <p><strong>三個重要特性</strong></p>
-      <ol>
-        <li><strong>短間隔最常見</strong>：約 63.2% 的間隔比平均還短（\(1-e^{-1}\)），所以顧客常常「一陣一陣」湧進來。</li>
-        <li><strong>偶爾有很長的空檔</strong>：約 13.5% 的間隔超過平均的 2 倍。</li>
-        <li><strong>每小時來客數服從卜瓦松分配</strong>：間隔是指數分配，每小時人數就是平均 λ = 60/μ 的卜瓦松分配（切到「每小時來幾位」看看）。</li>
-      </ol>
-    </div>
-    <p>即使店員的產能足夠，顧客也會因為「剛好一起來」而排隊。這就是隨機性本身造成的等候。</p>
-    <h3>生活中的例子</h3>
-    <ul><li>平均每 4 分鐘有一輛車開進停車場</li><li>某台機器平均每 10 分鐘故障一次</li><li>客服中心平均每 30 秒接到一通電話</li></ul>
-    <h3>電腦怎麼產生指數分配的間隔？</h3>
-    <p>先產生 0～1 之間的均勻亂數 U，再代入累積分配函數的反函數（反函數法）：</p>
-    <p style="text-align:center">$$x=-\mu\,\ln(1-U)$$</p>
-    <p>因為 1 − U 也是 0～1 的均勻亂數，模擬程式常簡寫成 \(x=-\mu\ln U\)。切到「亂數怎麼變成間隔」看圖解。</p>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>按「產生 1,000 個」：桃紅色長條會越來越貼近紫色理論曲線。</li>
-        <li>看右下方的時間軸：前 60 分鐘裡，顧客是平均分散，還是有時擠在一起、有時空很久？</li>
-        <li>把 μ 拉到 4 分鐘（平日晚間），再切到「每小時來幾位」，平均變成幾位？</li>
-      </ol>
-    </div>
-    <details class="grad"><summary>研究所延伸：無記憶性與卜瓦松過程</summary>
-      <p><strong>無記憶性</strong>（memoryless property）：已經 5 分鐘沒有客人，「還要再等多久」的分配和剛開始一模一樣。</p>
-      <p style="text-align:center">$$P(X>s+t\mid X>s)=P(X>t)=e^{-t/\mu}$$</p>
-      <p>連續型分配中，只有指數分配有這個性質，所以它適合描述「彼此獨立、隨時可能發生」的事件。</p>
-      <p><strong>卜瓦松過程</strong>：間隔獨立且服從平均 μ 的指數分配時，長度 T 的時段內的到達人數 N 服從</p>
-      <p style="text-align:center">$$P(N=k)=\frac{e^{-\lambda}\lambda^{k}}{k!},\qquad \lambda=\frac{T}{\mu}$$</p>
-      <p>卜瓦松分配的平均數與變異數都等於 λ。第 1 頁的引擎就是這樣產生來客：每位顧客的間隔各抽一次指數亂數。</p>
-      <p><strong>反函數法推導</strong>：令 \(U=F(x)=1-e^{-x/\mu}\)，解出 \(x=-\mu\ln(1-U)\)。U 是均勻分配時，x 就服從指數分配。</p>
+  <div class="step" data-ch="1" data-s="7">
+    <p class="fq">現況成績單：這家店的問題在哪裡？</p>
+    <label class="chk"><input type="checkbox" id="gw-on" checked> 計入商譽損失（每位不滿意的客人 NT$20）</label>
+    <div class="box note"><h3>🗒 店長筆記</h3><p id="note1"></p></div>
+    <div class="slot" data-for="shGap"></div>
+    <div class="box try"><h3>動手試試</h3><p>想一想：人力好像夠，為什麼還有這麼多人等太久？</p></div>
+    <details class="more"><summary>看說明：損益怎麼算</summary>
+      <p><b>利潤＝營收－材料（售價 35%）－人力－設備－固定成本</b>。人力以工讀生每人每個午班 NT$800 估算（2026 年基本時薪 196 元，2027 年起 205 元，含雇主負擔）；固定成本（店租、水電、雜支分攤）每天 NT$1,400。</p>
+      <p><b>商譽損失</b>：等超過 15 分鐘或看了就走的客人，下次可能不來了。每位以 NT$20 估算未來少掉的消費。數字都是教學用假設值。</p>
     </details>
   </div>
 
-  <!-- ---------- 4 ---------- -->
-  <div class="panel" data-panel="4">
-    <h2>服務時間：杯數與每杯時間</h2>
-    <p class="lead">每位顧客點的杯數不同。一張訂單的調理時間，是這張單每一杯的時間加總，所以有兩個隨機來源：<strong>杯數</strong>和<strong>每杯時間</strong>。</p>
-    <div class="box">
-      <p style="margin-top:0"><b>杯數分配</b>（固定）：1 杯 40%、2 杯 35%、3 杯 15%、4 杯 10%，平均每單 1.95 杯</p>
-      <div class="sl-row"><span>每杯最快 a</span><input type="range" id="d-a" min="0.5" max="4" step="0.02" value="1.8" aria-label="每杯最快調理時間"><output id="d-a-o"></output></div>
-      <div class="sl-row"><span>每杯最慢 b</span><input type="range" id="d-b" min="0.6" max="5" step="0.02" value="2.8" aria-label="每杯最慢調理時間"><output id="d-b-o"></output></div>
-      <div class="row" style="margin-top:6px"><span>每杯時間的分配</span><span class="seg" role="group" aria-label="分配" id="d-types"><button class="on" data-dt="uniform">均勻</button><button data-dt="triangular">三角</button><button data-dt="normal">常態</button><button data-dt="exponential">指數</button></span></div>
-      <p class="num" id="d-summary" style="margin:8px 0 0"></p>
-    </div>
-    <h3>每單時間的變異從哪裡來？</h3>
-    <p>令 N 為杯數、X 為每杯時間，每單時間 T = X₁ + … + X<sub>N</sub>：</p>
-    <p style="text-align:center">$$E(T)=E(N)\,E(X)$$</p>
-    <p style="text-align:center">$$\operatorname{Var}(T)=\underbrace{E(N)\operatorname{Var}(X)}_{\text{每杯快慢}}+\underbrace{\operatorname{Var}(N)\,E(X)^2}_{\text{杯數不同}}$$</p>
-    <div class="box wash num" id="k-var"></div>
-    <div class="box wash">
-      <p style="margin-top:0"><strong>變異本身就是成本。</strong>平均時間相同，時間越不穩定，等候越長：一張 4 杯的大單，會把後面每一位顧客都往後推。</p>
-      <p style="margin-bottom:0">在這家店，變異主要來自<strong>杯數不同</strong>，「每杯快慢」只占一小部分。所以讓每杯時間更穩定（SOP）幫助有限；想想看，大單可以怎麼處理？</p>
-    </div>
-    <div class="cards4" id="d-cards">
-      <div class="lc" data-dt="uniform"><b class="t">均勻分配</b><p>a 到 b 之間每個時間的機會都一樣。</p></div>
-      <div class="lc" data-dt="triangular"><b class="t">三角分配</b><p>中間的時間最常出現，越靠兩端越少。</p></div>
-      <div class="lc" data-dt="normal"><b class="t">常態分配</b><p>對稱鐘形，標準差為 (b − a) ÷ 4。</p></div>
-      <div class="lc" data-dt="exponential"><b class="t">指數分配</b><p>標準差等於平均數，少數杯子會做特別久。</p></div>
-    </div>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>看右上兩張圖：多數訂單只有 1 杯，但少數 3、4 杯的大單把每單時間拉出長尾巴。</li>
-        <li>比較右下最右邊的長條「每位都只點 1 杯」：杯數不同讓等候多了多少？</li>
-        <li>把 a 往右、b 往左拉近（像 SOP）：每杯時間更穩定，等候卻幾乎沒變，為什麼？</li>
-      </ol>
-    </div>
-    <details class="grad"><summary>研究所延伸：隨機和的變異數與抽樣方法</summary>
-      <p>上面的變異數公式來自<strong>全變異數定律</strong>（law of total variance）：</p>
-      <p style="text-align:center">$$\operatorname{Var}(T)=E[\operatorname{Var}(T\mid N)]+\operatorname{Var}[E(T\mid N)]=E(N)\sigma_X^2+\operatorname{Var}(N)\mu_X^2$$</p>
-      <p><strong>變異係數</strong> \(CV=\sigma/\text{平均}\)，是比較相對變異的指標，下一頁的近似公式會用到 \(CV^2\)。目前每單時間的 CV 顯示在上方設定區。</p>
-      <p><strong>三角分配的反函數法</strong>（眾數 m 在中點）：</p>
-      <p style="text-align:center">$$x=\begin{cases}a+\sqrt{U(b-a)(m-a)}, & U<0.5\\ b-\sqrt{(1-U)(b-a)(b-m)}, & U\ge 0.5\end{cases}$$</p>
-      <p><strong>常態分配的下限</strong>：時間不能是負數，模擬時小於 0.1 分鐘的值一律以 0.1 分鐘計。</p>
+  <!-- ===== 第 2 章 瓶頸診斷 ===== -->
+  <div class="step" data-ch="2" data-s="1">
+    <p class="fq">每一站每小時能服務幾位客人？</p>
+    <p class="keybig" id="b-key1"></p>
+    <div class="box try"><h3>動手試試</h3><p>比較 12 點那一組：來客的長條比兩站都高。</p></div>
+    <details class="more"><summary>看說明：產能怎麼算</summary>
+      <p id="b-capnote"></p>
+      <p><b>產能</b>＝人數 × 每人每小時可以服務的位數。來客數是各時段每小時的平均：11 點與 13 點各 18 位，12 點 36 位。</p>
     </details>
   </div>
 
-  <!-- ---------- 5 ---------- -->
-  <div class="panel" data-panel="5">
-    <h2>瓶頸與利用率：等候為什麼不是線性增加？</h2>
-    <p class="lead">每一站每小時能服務幾位，叫做<strong>產能</strong>。來客量除以產能，就是這一站的<strong>利用率</strong>（utilization），也就是店員忙碌時間的比例。</p>
-    <div class="box">
-      <div class="sl-row"><span>每小時來客</span><input type="range" id="u-rate" min="10" max="40" step="1" value="24" aria-label="每小時來客數"><output id="u-rate-o"></output></div>
-      <div class="row" style="margin-top:4px">
-        <label for="u-c1">櫃檯</label><select class="sel" id="u-c1"><option selected>1</option><option>2</option><option>3</option></select><span>人</span>
-        <label for="u-c2" style="margin-left:12px">調理</label><select class="sel" id="u-c2"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select><span>人</span>
-      </div>
-    </div>
-    <p style="text-align:center">$$\rho=\frac{\lambda}{c\,\mu}=\frac{\text{平均服務時間}}{\text{人數}\times\text{平均來客間隔}}$$</p>
-    <p>λ：每分鐘來客數；c：服務人數；μ：每位店員每分鐘可服務的人數（平均服務時間的倒數）。</p>
-    <p class="box wash num" id="u-calc"></p>
-    <h3>瓶頸</h3>
-    <p>利用率最高（產能最小）的一站就是瓶頸，它決定了整個流程的產出。預設情況下，調理站的利用率約 90%，是瓶頸；櫃檯只有 60%。</p>
-    <h3>非線性：越接近 100%，等候暴增得越快</h3>
-    <p>看右邊的曲線：每小時來客從 12 位增加到 16 位，平均等候只多約 1 分鐘；同樣多 4 位，從 20 位增加到 24 位，等候卻多了約 4.4 分鐘。利用率接近 100% 時，店員幾乎沒有空檔，任何一點波動都會累積成長長的隊伍。</p>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>慢慢把來客拉到每小時 27 位以上：調理站利用率超過 100%，隊伍會越排越長。</li>
-        <li>把櫃檯改成 3 人：曲線幾乎不動。再把調理改成 3 人：曲線整條往右移。</li>
-        <li>想一想：追求「店員零閒置」的代價是什麼？</li>
-      </ol>
-    </div>
-    <details class="grad"><summary>研究所延伸：多人服務站的等候近似公式</summary>
-      <p>c 位店員共用一條隊伍時，穩態下的平均等候可用 Kingman 公式的多人推廣來估計（c = 1 時就是 Kingman 公式）：</p>
-      <p style="text-align:center">$$W_q\approx\frac{t_s}{c}\times\frac{\rho^{\sqrt{2(c+1)}-1}}{1-\rho}\times\frac{c_a^2+c_s^2}{2}$$</p>
-      <p>\(c_a\)、\(c_s\) 分別是到達間隔與服務時間的變異係數。分母的 \(1-\rho\) 說明了非線性（ρ 從 0.8 到 0.9，等候約變成 2 倍以上）；最後一項說明了「變異即成本」（第 4 頁）。這裡的 \(c_s^2\) 已經包含杯數不同造成的變異。</p>
-      <div class="box wash num" id="u-kingman"></div>
-      <p class="c-grey">一晚只有 100 位顧客，而且從空店開始，隊伍來不及累積到穩態，所以一晚的等候比穩態值短。顧客經過櫃檯後，到調理站的間隔會變得比較平均（\(c_a^2<1\)），所以公式會略為高估。</p>
-      <p><strong>合併效果</strong>：利用率同樣是 90%，調理站有 1 位、2 位、3 位店員時，長期模擬的等餐等候約為 23.9、11.4、7.3 分鐘。多人共用一條隊伍，一位店員卡在大單時，其他人還能接手，所以等候較短。</p>
+  <div class="step" data-ch="2" data-s="2">
+    <p class="fq">哪一站是瓶頸？</p>
+    <div class="keybox num" id="b-key2"></div>
+    <div class="box try"><h3>動手試試</h3><p>找出利用率最高的那一格。</p></div>
+    <details class="more"><summary>看說明：利用率與瓶頸</summary>
+      <p><b>利用率</b>＝來客數 ÷ 產能，也就是店員忙碌時間的比例。超過 100%，代表做的速度跟不上來客，隊伍只會越排越長。</p>
+      <p>利用率最高的那一站就是<b>瓶頸</b>，它決定了整家店的產出。午餐尖峰時，兩站都超過 100%，但調理站超過得更多。</p>
     </details>
   </div>
 
-  <!-- ---------- 6 ---------- -->
-  <div class="panel" data-panel="6">
-    <h2>方案比較：加人、換設備，還是改流程？</h2>
-    <p class="lead">設定兩個方案，用<strong>同一組亂數</strong>各模擬多晚。兩個方案面對同樣的顧客、同樣的來店時間，差異只來自你的決策，這種作法稱為共同隨機數（common random numbers）。</p>
-    <div class="presets" aria-label="B 方案快速設定"><span class="c-grey" style="width:100%">以 A 為基礎，快速設定 B：</span>
-      <button class="btn" data-pre="c2">調理加 1 人</button><button class="btn" data-pre="c1">櫃檯加 1 人</button><button class="btn" data-pre="sealer">自動封口機（每杯快 20%）</button><button class="btn" data-pre="sop">配方 SOP（每杯範圍減半）</button><button class="btn" data-pre="peak">尖峰（每 2 分鐘 1 位）</button><button class="btn" data-pre="same">與 A 相同</button>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label for="c-reps">各模擬</label><select class="sel" id="c-reps"><option value="200">200 晚</option><option value="500" selected>500 晚</option><option value="1000">1,000 晚</option></select>
-      <span>等太久＞<input type="number" id="c-thr" min="1" max="60" value="10" style="width:4.2em" aria-label="等太久的門檻（分鐘）">分</span>
-      <button class="btn primary" id="c-run">執行比較</button>
-    </div>
-    <div id="c-pa"></div>
-    <div id="c-pb"></div>
-    <div class="box try">
-      <h3>動手試試</h3>
-      <ol>
-        <li>按「櫃檯加 1 人」，再按「調理加 1 人」：同樣多花一個人的錢，效果差多少？</li>
-        <li>按「配方 SOP」：只讓每杯時間更穩定，等候卻幾乎沒變。為什麼？（提示：第 4 頁的變異數拆解）</li>
-        <li>按「與 A 相同」：差異是 0，信賴區間也縮成一點，這就是共同隨機數的效果。</li>
-      </ol>
-    </div>
-    <h3>課堂提問</h3>
-    <ol><li>「自動封口機」和「多請一位調理員」都能改善等候，你會怎麼比較兩者的成本效益？</li><li>尖峰時段的最佳人力配置，離峰時段也適用嗎？</li><li>除了增加產能，還有哪些方法可以管理需求（例如預約取餐、時段優惠）？</li></ol>
-    <details class="grad"><summary>研究所延伸：為什麼用配對差異？</summary>
-      <p>A、B 用同一組亂數，每一晚的結果高度正相關。配對差異 \(D_k=W_k^B-W_k^A\) 的變異數為</p>
-      <p style="text-align:center">$$\operatorname{Var}(D)=\operatorname{Var}(W^A)+\operatorname{Var}(W^B)-2\operatorname{Cov}(W^A,W^B)$$</p>
-      <p>共變數越大，差異的變異數越小，同樣的晚數就能得到更窄的信賴區間。這是模擬研究常用的變異數縮減技術。</p>
-      <p class="num" id="c-corr"></p>
+  <div class="step" data-ch="2" data-s="3">
+    <p class="fq">一天之中，什麼時候最塞？</p>
+    <p class="keybig" id="b-key3"></p>
+    <div class="box try"><h3>動手試試</h3><p>注意等候最高的時候，比尖峰開始晚了多久。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>12 點尖峰一開始，隊伍就開始累積；1 點來客變少後，店員還要花一段時間把累積的單做完，所以等候最高點會落在尖峰的後半段，甚至過了 1 點還很塞。</p>
+      <p>這也說明：<b>排隊有「記憶」</b>，前面累積的隊伍，會拖累後面的客人。</p>
     </details>
   </div>
 
-  <!-- ---------- 7 ---------- -->
-  <div class="panel" data-panel="7">
-    <h2>挑戰任務：用最低成本達成服務水準</h2>
-    <p class="lead">選一個營運情境，決定人力與設備，模擬 500 晚檢驗是否達標。成本為教學用的假設值。</p>
-    <h3>1. 選擇情境</h3>
-    <div class="scen" id="h-scen"></div>
-    <p class="c-grey" id="h-scen-d" style="margin:6px 0 0"></p>
-    <h3>2. 你的方案</h3>
-    <div class="plan">
-      <div class="pc"><b>櫃檯人員</b><span class="d">每人每晚 NT$1,000</span><div class="stepper" data-step="c1"><button aria-label="櫃檯減 1 人">−</button><span class="v" id="h-c1">1</span><button aria-label="櫃檯加 1 人">＋</button></div></div>
-      <div class="pc"><b>調理人員</b><span class="d">每人每晚 NT$1,000</span><div class="stepper" data-step="c2"><button aria-label="調理減 1 人">−</button><span class="v" id="h-c2">2</span><button aria-label="調理加 1 人">＋</button></div></div>
-      <label class="pc"><span><input type="checkbox" id="h-kiosk"> <b>自助點餐機</b></span><span class="d">NT$350／晚<br>點餐縮短為 0.5–1.2 分</span></label>
-      <label class="pc"><span><input type="checkbox" id="h-sealer"> <b>自動封口機</b></span><span class="d">NT$250／晚<br>每杯調理時間縮短 20%</span></label>
-      <label class="pc"><span><input type="checkbox" id="h-sop"> <b>配方 SOP 訓練</b></span><span class="d">NT$150／晚<br>每杯平均不變，範圍減半</span></label>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="h-run">3. 模擬 500 晚並檢驗</button><span class="num" id="h-cost"></span></div>
-    <h3>4. 寫下你的理由</h3>
-    <textarea id="h-why" rows="3" placeholder="例如：調理區利用率超過 90%，是瓶頸，所以優先……" aria-label="你的理由"></textarea>
-    <div class="box try">
-      <h3>任務說明</h3>
-      <ol>
-        <li>先用第 5、6 頁找出瓶頸，再配置資源。</li>
-        <li>達標的方案中，成本最低者勝出；成本相同時，比較尾端風險（第 90 百分位）。</li>
-        <li>複製右側的摘要卡，貼到作業繳交區。第一次沒達標很正常，看紀錄調整就好。</li>
-      </ol>
-    </div>
-    <h3>延伸討論</h3>
-    <ol><li>你的方案在離峰時段會造成多少人力閒置？可以如何彈性排班？</li><li>設備投資和人力投資，哪一個比較容易隨需求調整？</li><li>這個模擬沒有考慮哪些現實因素（例如顧客看到長隊伍就離開、外送訂單）？如何把它們加進模型？</li></ol>
+  <div class="step" data-ch="2" data-s="4">
+    <p class="fq">瓶頸的代價是什麼？</p>
+    <p class="keybig" id="b-key4"></p>
+    <div class="box note"><h3>🗒 店長筆記</h3><p>瓶頸在調理站，而且尖峰時櫃檯也超載。下一個問題：就算利用率不到 100%，為什麼還是會排隊？波動從哪裡來？</p></div>
+    <div class="box try"><h3>動手試試</h3><p>比較各時段離開的人數，想一想要從哪裡下手。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>離開的客人集中在尖峰，正是最好賺的時候。少掉的營收之外，等太久的客人也可能不再回來（商譽損失）。</p>
+    </details>
   </div>
 
-  <!-- ---------- 8 ---------- -->
-  <div class="panel quizwrap" data-panel="8">
-    <h2>自我檢測</h2>
-    <p class="lead">選一個答案，馬上就會看到解析。第 1、3、4 題很多人第一次會選錯，錯了也沒關係，看解析就好。</p>
+  <!-- ===== 第 3–7 章（製作中） ===== -->
+  <!-- ===== 第 3 章 需求與服務 ===== -->
+  <div class="step" data-ch="3" data-s="1">
+    <p class="fq">利用率只有 80%，客人還要等嗎？</p>
+    <div class="box setcard"><p class="sethead">🧪 本章的實驗設定</p><ul class="setlist"><li>每小時 18 位（離峰的來客量），3 小時約 54 位</li><li>櫃檯 1 人、調理 2 人；調理利用率約 80%，櫃檯約 60%</li><li>一次只改一種波動，其他維持不變</li></ul></div>
+    <div class="box guess">
+      <div class="row"><b>客人規律地來</b><input type="number" id="c3-g1" min="0" max="60" step="0.5" placeholder="分鐘" aria-label="規律來時的平均等候"><span>分鐘</span></div>
+      <div class="row"><b>客人隨機地來</b><input type="number" id="c3-g2" min="0" max="60" step="0.5" placeholder="分鐘" aria-label="隨機來時的平均等候"><span>分鐘</span></div>
+    </div>
+    <div class="box try"><h3>動手試試</h3><p>兩種都猜一個平均等候，再按「下一步」。</p></div>
+    <details class="more"><summary>看說明：為什麼改用離峰的來客量？</summary>
+      <p>午餐尖峰時調理站利用率超過 100%，隊伍一定越排越長，看不出波動本身的影響。這一章先用利用率 80% 的情況做實驗；離開這一章，設定就回到現況。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="3" data-s="2">
+    <p class="fq">客人怎麼來，影響有多大？</p>
+    <div class="row seg" role="group" aria-label="來客型態" id="c3-arr"><button data-arr="fixed">固定間隔</button><button data-arr="random">隨機</button><button data-arr="group">成群</button><button data-arr="peak">午餐尖峰</button></div>
+    <p class="keybig" id="c3-k2"></p>
+    <p class="feedback" id="c3-gout"></p>
+    <table class="cmp" id="c3-t2"></table>
+    <div class="box try"><h3>動手試試</h3><p>四種都按一次。總客數都一樣，差在「來的方式」。</p></div>
+    <details class="more"><summary>看說明：四種來客型態</summary>
+      <p><b>固定間隔</b>：每 3 分 20 秒來 1 位，完全沒有波動。</p>
+      <p><b>隨機</b>：平均也是 3 分 20 秒 1 位，但間隔有長有短（指數分配）：常常一下子來好幾位，又空好一陣子。</p>
+      <p><b>成群</b>：2–4 位同事一起來，一次湧進好幾張單。</p>
+      <p><b>午餐尖峰</b>：中間 1 小時的來客是前後的 2 倍，總數不變。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="3" data-s="3">
+    <p class="fq">每杯做多久的波動，影響有多大？</p>
+    <div class="row seg wrap" role="group" aria-label="每杯時間分配" id="c3-dist"><button data-dist="fixed">固定</button><button data-dist="uniform">均勻</button><button data-dist="triangular">三角</button><button data-dist="normal">常態</button><button data-dist="lognormal">右偏</button><button data-dist="exponential">指數</button></div>
+    <p class="keybig" id="c3-k3"></p>
+    <div class="box try"><h3>動手試試</h3><p>從「固定」按到「指數」，看曲線越來越散，等候卻只多一點點。</p></div>
+    <details class="more"><summary>看說明：六種分配的波動</summary>
+      <p>六種的平均都一樣，差在<b>變異係數</b>（標準差 ÷ 平均）：</p>
+      <p><b>固定</b> 0：每杯都一樣。<b>均勻</b> 0.12：在平均 ±20% 內，機會都一樣（現況）。<b>三角</b> 0.20：±50% 內，越接近平均越常見。<b>常態</b> 0.25：鐘形，約 95% 落在平均 ±50%。<b>右偏</b> 0.5：多數很快，偶爾很慢。<b>指數</b> 1：常常很快，偶爾非常久。</p>
+      <p>這一步的來客固定用「隨機」。每單有好幾杯、品項也不同，每杯的快慢會互相抵消一部分，所以影響比想像中小。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="3" data-s="4">
+    <p class="fq">每單杯數不一樣，影響有多大？</p>
+    <div class="row seg" role="group" aria-label="每單杯數" id="c3-cup"><button data-cup="mixed">每單 1–6 杯（現況）</button><button data-cup="even">每單 2–3 杯</button></div>
+    <p class="keybig" id="c3-k4"></p>
+    <div class="box try"><h3>動手試試</h3><p>切換兩種點法：平均都是 2.35 杯，只差在大單、小單的落差。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>一位客人點 6 杯，調理員要做將近 14 分鐘，後面的人只能等。訂單大小的落差，比每杯快慢的落差大得多。</p>
+      <p>第 4 章的「大單預約」就是針對這個波動：把 5 杯以上的大單移到開店前做。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="3" data-s="5">
+    <p class="fq">波動主要從哪裡來？</p>
+    <div class="keybox" id="c3-k5"></div>
+    <div class="box try"><h3>動手試試</h3><p>比較每一根長條比前一根多了多少。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>從「全部規律」開始，一次加上一種波動。來客的波動影響最大，訂單大小（杯數）其次，每杯快慢幾乎沒有影響。成群來、午餐尖峰則是把來客的波動再放大。</p>
+    </details>
+    <details class="grad"><summary>研究所延伸：Kingman 近似公式</summary>
+      <p style="text-align:center">$$W_q \approx \left(\frac{\rho}{1-\rho}\right)\left(\frac{c_a^2+c_s^2}{2}\right)t_s$$</p>
+      <p>\(\rho\)：利用率；\(c_a\)、\(c_s\)：到達間隔與服務時間的變異係數；\(t_s\)：平均服務時間。等候＝利用率效果 × 波動效果 × 服務時間。波動為 0 時，即使利用率 80% 也幾乎不用等。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="3" data-s="6">
+    <p class="fq">店長該怎麼面對波動？</p>
+    <div class="box note"><h3>🗒 店長筆記</h3><p id="note3"></p></div>
+    <div class="box try"><h3>動手試試</h3><p>回想第 2 章：尖峰時調理站利用率 160%。這家店同時有「產能不夠」和「波動太大」兩個問題。</p></div>
+    <details class="more"><summary>看說明</summary>
+      <p>處理排隊有兩條路：<b>加產能</b>（加人、加設備、縮短每杯時間），或<b>減波動</b>（預約大單、分散來客、標準化）。下一章一次打開一個工具，看看各自的效果與代價。</p>
+    </details>
+  </div>
+
+  <!-- ===== 第 4 章 管理工具 ===== -->
+  <div class="step" data-ch="4" data-s="1">
+    <p class="fq">先猜：哪一個工具最能提高服務達成率？</p>
+    <div class="optgrid" id="t4-guess"></div>
+    <div class="box try"><h3>動手試試</h3><p>選一個，第 6 步會揭曉。左邊是現況，接下來每一步都和它比較。</p></div>
+    <details class="more"><summary>看說明：七個工具與成本</summary>
+      <p>調理加 1 人、櫃檯加 1 人：每天 NT$800。自助點餐機：每台每天 NT$350（租賃與維護），付現金的客人不能用。配方 SOP：每杯時間縮短 10%、波動減半，每天 NT$150（訓練與督導）。自動封口機：每杯省 0.3 分鐘，每天 NT$250。大單預約：5 杯以上的訂單有一半會預約、開店前做好，每天 NT$250（平台與人力）。菜單簡化：拿掉水果茶，原本點水果茶的客人 60% 改點奶茶、40% 不買。</p>
+    </details>
+  </div>
+  <div class="step" data-ch="4" data-s="2">
+    <p class="fq">多請一個人，要放哪一站？</p>
+    <div class="row seg" role="group" id="t4-seg2"><button data-tool="c2">調理加 1 人</button><button data-tool="c1">櫃檯加 1 人</button></div>
+    <p class="keybig" id="t4-k2"></p>
+    <div class="box try"><h3>動手試試</h3><p>兩個都按，比較達成率和利潤。</p></div>
+    <details class="more"><summary>看說明</summary><p>同樣花 NT$800，加在瓶頸（調理站）和加在櫃檯，效果差很多。不過尖峰時櫃檯也超載，所以櫃檯加人也有一些效果。</p></details>
+  </div>
+  <div class="step" data-ch="4" data-s="3">
+    <p class="fq">自助點餐機能取代櫃檯嗎？</p>
+    <div class="row seg" role="group" id="t4-seg3"><button data-tool="kiosk">自助點餐機 1 台</button></div>
+    <p class="keybig" id="t4-k3"></p>
+    <div class="box try"><h3>動手試試</h3><p>注意：點餐機比櫃檯慢一點，而且約 40% 的客人付現金，只能找店員。</p></div>
+    <details class="more"><summary>看說明</summary><p>點餐機分擔了行動支付客人的點餐，櫃檯的隊伍變短；但現金客人還是要找店員，所以櫃檯至少要留 1 人。點餐機解決的是櫃檯，不是瓶頸的調理站。</p></details>
+  </div>
+  <div class="step" data-ch="4" data-s="4">
+    <p class="fq">讓每杯做得更快、更穩定，效果如何？</p>
+    <div class="row seg" role="group" id="t4-seg4"><button data-tool="sop">配方 SOP</button><button data-tool="sealer">自動封口機</button></div>
+    <p class="keybig" id="t4-k4"></p>
+    <div class="box try"><h3>動手試試</h3><p>比較兩者：一個主要減少波動，一個主要縮短時間。</p></div>
+    <details class="more"><summary>看說明</summary><p>SOP 讓每杯平均快 10%、時間的範圍縮小一半；封口機每杯固定省 0.3 分鐘。兩者都是在提高瓶頸站的產能，成本比加人低。</p></details>
+  </div>
+  <div class="step" data-ch="4" data-s="5">
+    <p class="fq">從需求面下手，有什麼代價？</p>
+    <div class="row seg" role="group" id="t4-seg5"><button data-tool="pre">大單預約</button><button data-tool="simplify">菜單簡化</button></div>
+    <p class="keybig" id="t4-k5"></p>
+    <div class="box try"><h3>動手試試</h3><p>注意營收的變化：菜單簡化會少掉一些營收。</p></div>
+    <details class="more"><summary>看說明</summary><p>大單預約把最花時間的大單移到開店前做，直接減少尖峰的工作量與波動。菜單簡化拿掉最費工的水果茶，調理變快，但有些客人就不買了。</p></details>
+  </div>
+  <div class="step" data-ch="4" data-s="6">
+    <p class="fq">七個工具，哪個最划算？</p>
+    <p class="feedback" id="t4-gout"></p>
+    <table class="cmp" id="t4-rank"></table>
+    <div class="box note"><h3>🗒 店長筆記</h3><p>沒有一個工具能單獨把達成率拉到 90%。下一章自由組合工具，設計你的方案。</p></div>
+    <details class="more"><summary>看說明</summary><p>右上角＝顧客更滿意、利潤也更高，是最好的位置；右下角＝顧客滿意，但要花錢。商譽損失在第 5 章可以一起考慮。</p></details>
+  </div>
+
+  <!-- ===== 第 5 章 方案設計 ===== -->
+  <div class="step" data-ch="5" data-s="1">
+    <p class="fq">組合工具，設計你的方案</p>
+    <div class="slot" data-for="shPlan5"></div>
+    <div class="box try"><h3>動手試試</h3><p>調整左右兩站的人力與設備，看地圖上的黃點怎麼移動。</p></div>
+    <details class="more"><summary>看說明</summary><p>每次調整都用同一群客人重新模擬 300 天（亂數種子與第 1 章相同），所以差異只來自你的決策。櫃檯至少 1 人，因為有客人付現金。</p></details>
+  </div>
+  <div class="step" data-ch="5" data-s="2">
+    <p class="fq">存三個方案，比一比</p>
+    <div class="slot" data-for="shPlan5"></div>
+    <div class="row"><button class="btn" data-save="A">存成方案 A</button><button class="btn" data-save="B">存成方案 B</button><button class="btn" data-save="C">存成方案 C</button><button class="btn" id="p5-clear">清除方案</button></div>
+    <div class="box try"><h3>動手試試</h3><p>試著存一個「顧客最滿意」、一個「利潤最高」、一個「折衷」的方案。</p></div>
+  </div>
+  <div class="step" data-ch="5" data-s="3">
+    <p class="fq">顧客滿意和利潤，要怎麼取捨？</p>
+    <label class="chk"><input type="checkbox" id="p5-gw" checked> 地圖的利潤計入商譽損失（每位不滿意 NT$20）</label>
+    <div class="box note"><h3>🗒 店長筆記</h3><p>達成率越高，通常要花越多錢；但計入商譽損失後，讓客人滿意的方案不一定比較虧。下一章：在 90% 的條件下，挑戰最高利潤。</p></div>
+    <div class="box try"><h3>動手試試</h3><p>勾選、取消商譽損失，看哪個方案的位置改變最多。</p></div>
+  </div>
+
+  <!-- ===== 第 6 章 挑戰任務 ===== -->
+  <div class="step" data-ch="6" data-s="1">
+    <p class="fq">任務：達成率 ≥ 90%，利潤最高</p>
+    <div class="row seg" role="group" aria-label="情境" id="c6-scn"><button data-scn="peak">午餐尖峰</button><button data-scn="rain">下雨天外送</button><button data-scn="viral">網紅爆紅</button></div>
+    <p id="c6-desc" class="keyline"></p>
+    <div class="box try"><h3>動手試試</h3><p>選一個情境，下一步開始設計方案並提交。</p></div>
+    <details class="more"><summary>看說明：評分規則</summary><p>每次提交用同一群客人模擬 300 天。服務達成率至少 90% 才算合格；合格的方案中，每天利潤（未計商譽）最高的勝出。同一情境提交 3 次後，可以看參考答案。</p></details>
+  </div>
+  <div class="step" data-ch="6" data-s="2">
+    <p class="fq" id="c6-fq">設計方案並提交</p>
+    <div class="slot" data-for="shPlan6"></div>
+    <div class="row"><button class="btn primary" id="c6-submit">提交方案</button><span id="c6-status" class="c-grey"></span></div>
+    <table class="cmp" id="c6-log"></table>
+    <div class="box try"><h3>動手試試</h3><p>先想清楚瓶頸在哪，再提交。不合格也沒關係，調整後再試。</p></div>
+  </div>
+  <div class="step" data-ch="6" data-s="3">
+    <p class="fq">參考答案：前三名的方案</p>
+    <div class="row"><button class="btn coral" id="c6-ref-btn">看參考答案</button><span id="c6-ref-st" class="c-grey"></span></div>
+    <div class="box note"><h3>🗒 店長筆記</h3><p id="note6">好方案通常是「先打通瓶頸，再用便宜的工具處理波動」。不同情境的最佳方案不一樣：大單多時預約最有用，客人多時要加產能。</p></div>
+  </div>
+
+  <!-- ===== 第 7 章 自我檢測 ===== -->
+  <div class="step quizwrap" data-ch="7" data-s="1">
+    <div class="qhead"><h2>自我檢測</h2><p class="lead">選一個答案，馬上看解析。錯了也沒關係，回到對應的章節再操作一次。</p><p class="score" id="score"></p><button class="btn" id="quizReset">重新作答</button></div>
     <div id="quizBox"></div>
-    <div class="qfoot"><p class="score" id="score"></p><button class="btn" id="quizReset">重新作答</button></div>
+  </div>
+
+  <div class="sidefoot">
+    <p data-tipch="1">操作：點畫面上的客人看他的時間怎麼算；→、空白鍵、Page Down 下一步，←、Page Up 上一步，F 全螢幕。</p>
+    <p data-tipch="2">🔒 第 1、2 章使用現況設定；第 3 章可以切換波動型態，第 5 章起可以自由組合方案。</p>
+    <p data-tipch="3">🧪 第 3 章是實驗：每小時 18 位、調理利用率約 80%。離開本章就回到現況。</p>
+    <p data-tipch="4">比較時，現況與工具面對同一群客人（共同隨機數），差異只來自工具。</p>
+    <p data-tipch="5">櫃檯至少 1 人（有客人付現金）。每個方案模擬 300 天。</p>
+    <p data-tipch="6">提交後無法修改紀錄；重新整理網頁會清除所有紀錄。</p>
+    <p>教學用虛構資料：Jodus 飲品店的來客與服務時間皆為電腦模擬，價格、成本為教學用假設值，僅供課堂示範。</p>
   </div>
 </section>
 </main>
-<footer>教學用虛構資料：Jodus 飲品店的來客與服務時間皆為電腦模擬產生，成本為假設值，僅供課堂示範。所有計算都在瀏覽器中執行，不會蒐集任何資料。</footer>
+
+<div id="holder" hidden>
+  <div class="shared box setcard" id="shSet">
+    <p class="sethead">🔒 現況設定</p>
+    <ul class="setlist">
+      <li>營業 11:00–14:00；來客每小時 18／<b>36</b>／18 位（12 點尖峰）</li>
+      <li>櫃檯 1 人、調理 2 人；沒有任何設備</li>
+      <li>菜單 5 種（NT$35–80），每單 1–6 杯，平均 2.35 杯</li>
+    </ul>
+    <div id="o-chips"></div>
+  </div>
+  <div class="shared n3rec" id="shN3">
+    <p class="n3h">三天的紀錄</p>
+    <table class="cmp" id="n3-table"></table>
+    <p id="n3-note" class="n3note"></p>
+  </div>
+  <div class="shared n3rec" id="shRec">
+    <p class="n3h">不同天數的紀錄</p>
+    <table class="cmp" id="rec-table"></table>
+    <p id="rec-note" class="n3note"></p>
+  </div>
+  <div class="shared n3rec" id="shGap">
+    <p class="n3h">離目標還差多少？</p>
+    <table class="cmp" id="gap-table"></table>
+    <p id="gap-note" class="n3note"></p>
+  </div>
+  <div class="shared box planbox" id="shPlan5"></div>
+  <div class="shared box planbox" id="shPlan6"></div>
+  <div class="shared box" id="shRep">
+    <div class="row"><span>模擬</span><button class="btn" data-rep="1">1 天</button><button class="btn" data-rep="50">50 天</button><button class="btn" data-rep="200">200 天</button><button class="btn" data-rep="1000">1,000 天</button><button class="btn" id="r-reset">清除</button></div>
+    <div class="row"><span>亂數種子</span><input type="number" id="seed-in" min="1" max="99999" step="1" value="17" aria-label="亂數種子" style="width:6em"><button class="btn" id="seed-rnd">🎲 換一群客人</button><button class="btn" id="seed-17">回到 17</button></div>
+  </div>
+</div>
 </div>
 
 <script>
-// ===== 模擬引擎（兩站串聯、多服務人員、先到先服務；邏輯勿更動） =====
+// ================================================================
+// Jodus 服務營運模擬引擎 v10（午餐尖峰、菜單、自助點餐機、離開規則、損益）
+// 共同隨機數設計：每位顧客不論方案為何，都抽同樣數量的亂數，
+// 所以不同方案面對的是同一群顧客、同樣的來店時間與點單內容。
+// ================================================================
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function seedFor(seed,k){let h=(Math.imul(seed+1,2654435761)^Math.imul(k+7,40503))>>>0;h=Math.imul(h^(h>>>16),2246822507)>>>0;return (h^(h>>>13))>>>0;}
 function U(r){return r()*(1-2e-12)+1e-12;}
-function invNorm(p){
-  const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924];
-  const b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857];
-  const c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878];
-  const d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742];
+const HOURS=180;                                   // 11:00–14:00
+const MENU=[
+  {n:'純茶',  price:35,t:1.5,p:0.30},
+  {n:'奶茶',  price:55,t:2.2,p:0.35},
+  {n:'鮮奶茶',price:65,t:2.5,p:0.15},
+  {n:'水果茶',price:75,t:3.5,p:0.15},
+  {n:'冰沙',  price:80,t:3.0,p:0.05},
+];
+const CUPS=[0.35,0.30,0.15,0.10,0.05,0.05];        // 1–6 杯
+const COST={labor:800,kiosk:350,sop:150,sealer:250,pre:250,fixed:1400,matRate:0.35};
+const ENV0={arrival:'peak',rate:24,prepDist:'uniform'};
+const PLAN0={c1:1,kiosk:0,c2:2,sop:false,sealer:false,pre:false,simplify:false};
+const BALK={start:8,slope:14,max:0.9};               // 店內超過 8 人開始有人離開
+function hourRates(env){const r=env.rate*(env.mult||1);return env.arrival==='peak'?[r*0.75,r*1.5,r*0.75]:[r,r,r];}
+// 每杯時間的六種分配（平均相同，變異係數不同）
+const DISTS={fixed:{n:'固定',cv:0},uniform:{n:'均勻',cv:0.2/Math.sqrt(3)},triangular:{n:'三角',cv:0.5/Math.sqrt(6)},normal:{n:'常態',cv:0.25},lognormal:{n:'右偏（對數常態）',cv:0.5},exponential:{n:'指數',cv:1}};
+const ARRS={fixed:'固定間隔',random:'隨機（指數）',group:'成群',peak:'午餐尖峰'};
+const CUPS_RAIN=[0.15,0.22,0.22,0.18,0.12,0.11];     // 下雨天：外送大單變多，平均約 3.2 杯
+function ninv(p){p=Math.min(Math.max(p,1e-12),1-1e-12);
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+  c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
   const pl=0.02425;let q,r;
   if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
   if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
-  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
-}
-// 四種分配的平均數都設為 (最快+最慢)/2，只改變變異程度
-function draw(type,a,b,u){
-  const m=(a+b)/2;
-  switch(type){
-    case 'triangular':return u<0.5?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m));
-    case 'normal':return Math.max(0.1,m+((b-a)/4)*invNorm(u));
+  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+function pickIdx(P,u){let acc=0;for(let i=0;i<P.length;i++){acc+=P[i];if(u<acc)return i;}return P.length-1;}
+const MENU_P=MENU.map(m=>m.p);
+// 每杯時間：平均 m、範圍 ±spread×m；四種形狀平均數相同
+function cupTime(dist,m,cv,u){
+  if(dist==='fixed'||cv===0)return m;
+  switch(dist){
+    case 'uniform':{const w=cv*Math.sqrt(3);return m*(1-w)+2*m*w*u;}
+    case 'triangular':{const w=cv*Math.sqrt(6);return u<0.5?m*(1-w)+m*w*Math.sqrt(2*u):m*(1+w)-m*w*Math.sqrt(2*(1-u));}
+    case 'normal':return m*(1+cv*ninv(u));
+    case 'lognormal':{const s2=Math.log(1+cv*cv);return Math.exp(Math.log(m)-s2/2+Math.sqrt(s2)*ninv(u));}
     case 'exponential':return -m*Math.log(1-u);
-    default:return a+(b-a)*u;
   }
+  return m;
 }
-// skipQ：只略過「排隊人數」的統計（大量模擬時加速），時間計算完全相同
-// 杯數：依機率分配抽出 1、2、3、4 杯
-function drawCups(P,u){let acc=0;for(let i=0;i<P.length;i++){acc+=P[i];if(u<acc)return i+1;}return P.length;}
-function cupMom(P){let m=0,m2=0;(P||[1]).forEach((q,i)=>{m+=(i+1)*q;m2+=(i+1)*(i+1)*q;});return{EN:m,VN:m2-m*m};}
-function simulate(p,seed,n,skipQ){
-  n=n||100;
-  const ra=mulberry32(seedFor(seed,1)),r1=mulberry32(seedFor(seed,2)),r2=mulberry32(seedFor(seed,3)),r3=mulberry32(seedFor(seed,4));
-  const P=p.cupP||[1];
-  const cs=[];let t=0;
-  for(let i=0;i<n;i++){
-    const gap=-p.arrMean*Math.log(U(ra));t+=gap;
-    const svc1=draw(p.d1type,p.d1min,p.d1max,U(r1));
-    const cups=drawCups(P,U(r3));let svc2=0;for(let j=0;j<cups;j++)svc2+=draw(p.d2type,p.d2min,p.d2max,U(r2)); // 每單調理時間＝每杯時間加總
-    cs.push({id:i+1,gap,arrive:t,svc1,svc2,cups});
-  }
-  const f1=new Array(p.c1).fill(0);
-  for(const c of cs){
-    let k=0;for(let j=1;j<f1.length;j++)if(f1[j]<f1[k])k=j;
-    c.free1=f1[k];c.srv1=k;c.s1=Math.max(c.arrive,f1[k]);c.e1=c.s1+c.svc1;f1[k]=c.e1;
-  }
-  const ord=cs.slice().sort((x,y)=>x.e1-y.e1||x.id-y.id);
-  const f2=new Array(p.c2).fill(0);
-  ord.forEach((c,idx)=>{
+function arrivals(env,ra){
+  const r=env.rate*(env.mult||1),arr=[];
+  if(env.arrival==='peak'){const rates=hourRates(env);for(let h=0;h<3;h++){let t=60*h;for(;;){t+=-60/rates[h]*Math.log(U(ra));if(t>=60*(h+1))break;arr.push(t);}}}
+  else if(env.arrival==='random'){let t=0;for(;;){t+=-60/r*Math.log(U(ra));if(t>=HOURS)break;arr.push(t);}}
+  else if(env.arrival==='fixed'){const g=60/r;for(let t=g/2;t<HOURS;t+=g)arr.push(t);}
+  else if(env.arrival==='group'){let t=0;for(;;){t+=-60/(r/3)*Math.log(U(ra));if(t>=HOURS)break;const k=2+Math.min(2,Math.floor(U(ra)*3));for(let j=0;j<k;j++)arr.push(t+j*0.05);}arr.sort((x,y)=>x-y);}
+  return arr;
+}
+function simulate(env,plan,seed,opt){
+  opt=opt||{};
+  const ra=mulberry32(seedFor(seed,1)),r1=mulberry32(seedFor(seed,2)),r2=mulberry32(seedFor(seed,3)),r3=mulberry32(seedFor(seed,4)),r4=mulberry32(seedFor(seed,5));
+  // 1) 到達時刻（午餐尖峰：分段卜瓦松，每個小時用自己的來客率）
+  const arr=arrivals(env,ra),CP=env.cupP||CUPS;
+  // 2) 點餐窗口：櫃檯店員 + 自助點餐機
+  const srv=[];for(let k=0;k<plan.c1;k++)srv.push({kind:'s',k,free:0});for(let k=0;k<plan.kiosk;k++)srv.push({kind:'k',k,free:0});
+  const f2=new Array(plan.c2).fill(0);
+  const cs=[];let id=0,ord2=0;
+  const sopK=plan.sop?0.9:1,dist=env.prepDist||'uniform',cv=DISTS[dist].cv*(plan.sop?0.5:1),seal=plan.sealer?0.3:0;
+  for(const a of arr){
+    // 每位顧客固定抽的亂數（不論方案）
+    const n=pickIdx(CP,U(r3))+1;
+    const items=[];for(let j=0;j<n;j++)items.push(pickIdx(MENU_P,U(r3)));
+    const sw=[];for(let j=0;j<n;j++)sw.push(U(r3));          // 菜單簡化時，水果茶改點奶茶或不買
+    const cash=U(r1)<0.4,u=U(r1);
+    const pu=[];for(let j=0;j<n;j++)pu.push(U(r2));            // 每杯製作時間
+    const balkU=U(r4),preU=U(r4);
+    let its=items.slice(),pus=pu.slice();
+    if(plan.simplify){its=[];pus=[];items.forEach((it,j)=>{if(it===3){if(sw[j]<0.6){its.push(1);pus.push(pu[j]);}}else{its.push(it);pus.push(pu[j]);}});}
+    if(!its.length){cs.push({id:++id,arrive:a,menuLost:true,cups:0,items:[],price:0});continue;}
+    const cups=its.length,price=its.reduce((s,i)=>s+MENU[i].price,0);
+    let svc2=0;its.forEach((i,j)=>{svc2+=Math.max(0.3,cupTime(dist,MENU[i].t*sopK,cv,pus[j])-seal);});
+    const c={id:++id,arrive:a,cups,items:its,price,cash,u,svc2};
+    if(plan.pre&&cups>=5&&preU<0.5){c.pre=true;c.wt=0;c.w1=0;c.w2=0;cs.push(c);continue;}
+    // 看到店裡人太多，可能直接離開
+    let insys=0;for(const o of cs)if(o.e2!=null&&o.arrive<=a&&o.e2>a)insys++;
+    c.insys=insys;
+    if(insys>BALK.start&&balkU<Math.min(BALK.max,(insys-BALK.start)/BALK.slope)){c.balk=true;cs.push(c);continue;}
+    // 點餐：付現金只能找櫃檯店員；其他人選最早空出的窗口
+    let best=null;for(const s of srv){if(cash&&s.kind==='k')continue;if(!best||s.free<best.free)best=s;}
+    c.kind1=best.kind;c.srv1=best.kind==='s'?best.k:plan.c1+best.k;c.free1=best.free;
+    c.svc1=best.kind==='s'?0.5+u+0.3*(cups-1)+(cash?1.0:0.3):1.0+u+0.4*(cups-1)+0.3;
+    c.s1=Math.max(a,best.free);c.e1=c.s1+c.svc1;best.free=c.e1;
+    // 調理：依到店順序，最早空出的調理員
     let k=0;for(let j=1;j<f2.length;j++)if(f2[j]<f2[k])k=j;
-    c.ord2=idx;c.free2=f2[k];c.srv2=k;c.s2=Math.max(c.e1,f2[k]);c.e2=c.s2+c.svc2;f2[k]=c.e2;
-  });
-  for(const c of cs){c.w1=c.s1-c.arrive;c.w2=c.s2-c.e1;c.wt=c.w1+c.w2;}
-  if(!skipQ){
-    for(let i=0;i<cs.length;i++){let q=0;for(let j=0;j<i;j++)if(cs[j].s1>cs[i].arrive)q++;cs[i].q1=q;}
-    for(const c of ord){let q=0;for(const o of ord){if(o.ord2>=c.ord2)break;if(o.s2>c.e1)q++;}c.q2=q;}
+    c.srv2=k;c.free2=f2[k];c.s2=Math.max(c.e1,f2[k]);c.e2=c.s2+svc2;f2[k]=c.e2;c.ord2=ord2++;
+    c.w1=c.s1-a;c.w2=c.s2-c.e1;c.wt=c.w1+c.w2;
+    cs.push(c);
   }
   return cs;
 }
-function dayStats(cs,thr){
-  const n=cs.length;let s1=0,s2=0,st=0,over=0,mx=0,b1=0,b2=0,end=0;
-  for(const c of cs){s1+=c.w1;s2+=c.w2;st+=c.wt;if(c.wt>thr)over++;if(c.wt>mx)mx=c.wt;b1+=c.svc1;b2+=c.svc2;if(c.e2>end)end=c.e2;}
-  return{w1:s1/n,w2:s2/n,wt:st/n,over:over/n,max:mx,end,busy1:b1,busy2:b2};
+// 一天的成績：服務達成率＝15 分鐘內取到飲料的顧客 ÷ 所有到店顧客（含看了就走的）
+function dayStats(cs,plan,thr){
+  thr=thr||15;
+  let N=0,ok=0,balk=0,served=0,sw=0,s1=0,s2=0,rev=0,cups=0,mx=0,end=0,over10=0,busy1=0,busy2=0,menuLost=0;
+  for(const c of cs){
+    if(c.menuLost){menuLost++;continue;}
+    N++;
+    if(c.balk){balk++;continue;}
+    rev+=c.price;cups+=c.cups;
+    if(c.pre){ok++;continue;}
+    served++;sw+=c.wt;s1+=c.w1;s2+=c.w2;if(c.wt<=thr)ok++;if(c.wt>10)over10++;if(c.wt>mx)mx=c.wt;if(c.e2>end)end=c.e2;busy1+=c.svc1;busy2+=c.svc2;
+  }
+  const labor=COST.labor*(plan.c1+plan.c2),equip=COST.kiosk*plan.kiosk+(plan.sop?COST.sop:0)+(plan.sealer?COST.sealer:0)+(plan.pre?COST.pre:0);
+  const mat=rev*COST.matRate,profit=rev-mat-labor-equip-COST.fixed;
+  return{N,ok,ach:N?ok/N:0,bad:N-ok,balk,served,wt:served?sw/served:0,w1:served?s1/served:0,w2:served?s2/served:0,
+    over10:served?over10/served:0,max:mx,end,rev,cups,mat,labor,equip,fixed:COST.fixed,profit,busy1,busy2,menuLost};
 }
-function runReps(p,reps,seed0,thr,n){const out=[];for(let k=0;k<reps;k++)out.push(dayStats(simulate(p,seed0+k,n,true),thr));return out;}
-function rho(p){return{r1:(p.d1min+p.d1max)/2/(p.c1*p.arrMean),r2:cupMom(p.cupP).EN*(p.d2min+p.d2max)/2/(p.c2*p.arrMean)};}
+function runReps(env,plan,reps,seed0,thr){const out=[];for(let k=0;k<reps;k++)out.push(dayStats(simulate(env,plan,seed0+k),plan,thr));return out;}
+
 function mean(a){let s=0;for(const x of a)s+=x;return a.length?s/a.length:0;}
 function sd(a){if(a.length<2)return 0;const m=mean(a);let s=0;for(const x of a)s+=(x-m)*(x-m);return Math.sqrt(s/(a.length-1));}
 function quant(a,q){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);const i=(s.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo);}
-function lgamma(z){
-  const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
-  if(z<0.5) return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*z)))-lgamma(1-z);
-  z-=1;let x=c[0];for(let i=1;i<g+2;i++)x+=c[i]/(z+i);
-  const t=z+g+0.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
-}
 </script>
 <script>
 (()=>{
@@ -730,13 +1006,9 @@ function lgamma(z){
 // ===== 共用工具 =====
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const COL={pri:'#6C4BEF',acc:'#D61FA3',ink:'#0A1045',ink2:'#555B7A',muted:'#7C819C',line:'#DDD8F5',grid:'#ECE9F7',axis:'#A9A5C8',wash:'#F3F0FF',hi:'#F9E900',good:'#2E9D63',warn:'#E09A00',warnT:'#9A6500',bad:'#D93A2E',deep:'#A3127B',pdeep:'#4B32B8',lil:'#C9BEF8'};
-const DIST={uniform:'均勻分配',triangular:'三角分配',normal:'常態分配',exponential:'指數分配'};
-const CUPS=[0.40,0.35,0.15,0.10];
-const DEFAULT={arrMean:2.5,c1:1,d1min:1,d1max:2,d1type:'uniform',c2:2,d2min:1.8,d2max:2.8,d2type:'uniform',cupP:CUPS};
-const S={p:{...DEFAULT},seed:17,n:100,thr:10};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pad(n){return String(n).padStart(2,'0');}
-function clock(m){const s=Math.round((17*60+m)*60);return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;}
+function clock(m){const s=Math.round((11*60+m)*60);return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;}
 function dur(m){const s=Math.round(m*60);return `${Math.floor(s/60)}:${pad(s%60)}`;}
 function durZh(m){const s=Math.round(m*60);const mm=Math.floor(s/60),ss=s%60;return mm?`${mm} 分 ${ss} 秒`:`${ss} 秒`;}
 function f1(x){return (Math.round(x*10)/10).toFixed(1);}
@@ -784,7 +1056,7 @@ function histChart(el,o){
   const nb=Math.round((xmax-xmin)/bw);
   const counts=o.series.map(s=>{const c=new Array(nb).fill(0);for(const v of s.vals){let i=Math.floor((v-xmin)/bw);if(i>=nb)i=nb-1;if(i<0)i=0;c[i]++;}return c;});
   const ymax=Math.max(1,...counts.flat())*1.15;
-  const A=axes({W,H,M,x0:xmin,x1:xmax,y0:0,y1:ymax,xl:o.xLabel,yl:o.yLabel||'晚數'});let g=A.g;
+  const A=axes({W,H,M,x0:xmin,x1:xmax,y0:0,y1:ymax,xl:o.xLabel,yl:o.yLabel||'天數'});let g=A.g;
   counts.forEach((c,si)=>{const col=o.series[si].color,op=o.series.length>1?0.55:0.85;
     c.forEach((n,i)=>{if(!n)return;const x=A.xs(xmin+i*bw)+1,w=Math.max(1,A.xs(xmin+(i+1)*bw)-A.xs(xmin+i*bw)-2);g+=`<rect x="${x}" y="${A.ys(n)}" width="${w}" height="${H-M.b-A.ys(n)}" rx="2" fill="${col}" fill-opacity="${op}"/>`;});});
   const mk=(o.markers||[]).map(m=>A.xs(m.x));
@@ -810,77 +1082,57 @@ function lineChart(el,o){
   el.innerHTML=g;
 }
 
-// ===== 參數面板 =====
-const FIELDS=[
-  {k:'arrMean',label:'平均來客間隔（指數分配）',type:'range',min:1,max:6,step:0.1,full:true},
-  {g:'點餐櫃檯（含結帳、領號碼牌）'},
-  {k:'c1',label:'櫃檯人數',type:'sel',opts:[1,2,3]},
-  {k:'d1type',label:'點餐時間分配',type:'dist'},
-  {k:'d1min',label:'點餐最快（分）',type:'num',min:0.1,max:15,step:0.1},
-  {k:'d1max',label:'點餐最慢（分）',type:'num',min:0.1,max:15,step:0.1},
-  {g:'飲料調理（每單平均 1.95 杯，時間＝每杯加總）'},
-  {k:'c2',label:'調理人數',type:'sel',opts:[1,2,3,4,5]},
-  {k:'d2type',label:'每杯時間分配',type:'dist'},
-  {k:'d2min',label:'每杯調理最快（分）',type:'num',min:0.1,max:15,step:0.1},
-  {k:'d2max',label:'每杯調理最慢（分）',type:'num',min:0.1,max:15,step:0.1},
-];
-const panels=[];
-function makePanel(host,title,getP,onChange,cls){
-  const id='p'+panels.length;
-  let h=`<fieldset class="params ${cls||''}"><legend>${title}</legend><div class="pgrid">`;
-  for(const f of FIELDS){
-    if(f.g){h+=`<div class="ghead">${f.g}</div>`;continue;}
-    const fid=`${id}-${f.k}`;
-    h+=`<div class="field ${f.full?'full':''}"><label for="${fid}">${f.label}${f.type==='range'?` <b id="${fid}-o" style="color:var(--ink)"></b>`:''}</label>`;
-    if(f.type==='range')h+=`<input type="range" id="${fid}" min="${f.min}" max="${f.max}" step="${f.step}">`;
-    else if(f.type==='num')h+=`<input type="number" id="${fid}" min="${f.min}" max="${f.max}" step="${f.step}">`;
-    else if(f.type==='sel')h+=`<select class="sel" id="${fid}">${f.opts.map(o=>`<option value="${o}">${o} 人</option>`).join('')}</select>`;
-    else h+=`<select class="sel" id="${fid}">${Object.entries(DIST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`;
-    h+=`</div>`;
-  }
-  h+=`</div><div id="${id}-chips" style="margin-top:8px"></div></fieldset>`;
-  host.innerHTML=h;
-  const pn={id,getP,sync(){
-    const p=getP();
-    for(const f of FIELDS){if(f.g)continue;const el=$('#'+id+'-'+f.k);if(document.activeElement!==el)el.value=p[f.k];}
-    $('#'+id+'-arrMean-o').textContent=`${(+p.arrMean).toFixed(1)} 分鐘（每小時約 ${Math.round(60/p.arrMean)} 位）`;
-    const r=rho(p),a=rhoState(r.r1),b=rhoState(r.r2);
-    $('#'+id+'-chips').innerHTML=`<span class="chip ${a[0]}">櫃檯利用率 <b>${Math.round(r.r1*100)}%</b> ${a[1]}</span><span class="chip ${b[0]}">調理利用率 <b>${Math.round(r.r2*100)}%</b> ${b[1]}</span>`;
-  }};
-  for(const f of FIELDS){if(f.g)continue;const el=$('#'+id+'-'+f.k);
-    el.addEventListener(f.type==='range'?'input':'change',()=>{
-      const p=getP();let v=el.value;
-      if(f.type==='dist'){p[f.k]=v;}else{v=parseFloat(v);if(!isFinite(v))return;v=Math.min(f.max,Math.max(f.min,v));p[f.k]=f.type==='sel'?Math.round(v):v;}
-      for(const s of ['d1','d2'])if(p[s+'min']>p[s+'max']){const t=p[s+'min'];p[s+'min']=p[s+'max'];p[s+'max']=t;}
-      onChange(f.k);
-    });
-  }
-  panels.push(pn);pn.sync();return pn;
-}
+// ================================================================
+// 狀態
+// ================================================================
+const GW=20;                                     // 商譽損失：每位不滿意的客人 NT$20
+const S={env:{...ENV0},plan:{...PLAN0},seed:17,thr:15};
+const isLive=c=>!c.balk&&!c.pre&&!c.menuLost;
+function money(x){return 'NT$'+Math.round(x).toLocaleString();}
+function moneyS(x){return (x<0?'−':'')+'NT$'+Math.abs(Math.round(x)).toLocaleString();}
+function profitG(r){return r.profit-(S.gwOn?GW*r.bad:0);}
+S.gwOn=true;
+// 平均點餐時間、每杯平均時間（解析值）
+const EN=CUPS.reduce((s,q,i)=>s+(i+1)*q,0);
+const CUP_T=MENU.reduce((s,m)=>s+m.p*m.t,0);
+const ORD_STAFF=1.0+0.3*(EN-1)+(0.4*1.0+0.6*0.3);    // 櫃檯：基本 0.5–1.5、每多一杯 0.3、付款
+const ORD_PREP=EN*CUP_T;                               // 每單調理
+function caps(plan){return{c1:plan.c1*60/ORD_STAFF,c2:plan.c2*60/ORD_PREP};}
 
 // ================================================================
-// 1 一晚的營運（可愛版店面動畫）
+// 第 1 章：一天的營運（店面動畫）
 // ================================================================
 const N3={k:0,res:[null,null,null]};
-const A2={day:[],t:38,playing:false,speed:2,sel:null,pos:new Map(),end:0,revealed:false,stats:null,fx:[]};
+const A2={day:[],t:0,playing:false,speed:5,sel:null,pos:new Map(),end:0,revealed:false,stats:null};
 const cv=$('#s-canvas'),ctx=cv.getContext('2d');const LW=1120,LH=660;
-function newDay(keepT){
-  A2.day=simulate(S.p,S.seed+N3.k,S.n);A2.stats=dayStats(A2.day,S.thr);A2.end=A2.stats.end+0.8;
-  if(!keepT)A2.t=0;A2.t=Math.min(A2.t,A2.end);A2.pos.clear();
-  if(A2.sel==null||A2.sel>A2.day.length)A2.sel=pickInteresting();
-  $('#s-guess-out').textContent='';buildTable();renderExplain();renderResult();
+function annotate(cs){
+  const live=cs.filter(isLive);
+  for(const c of live){
+    let q=0;for(const o of live){if(o.id>=c.id)break;if(o.s1>c.arrive)q++;}c.q1=q;
+    let cups=0;for(const o of live){if(o.ord2>=c.ord2)break;if(o.s2>c.e1)cups+=o.cups;}c.q2=cups;
+  }
+  let prev=0;for(const c of cs){c.gap=c.arrive-prev;prev=c.arrive;}
 }
-function pickInteresting(){let best=null;for(const c of A2.day){if(c.arrive<=A2.t&&(best==null||c.wt>best.wt))best=c;}return best?best.id:1;}
+function newDay(keepT){
+  A2.day=simulate(S.env,S.plan,S.seed+N3.k);annotate(A2.day);A2.stats=dayStats(A2.day,S.plan,S.thr);A2.end=A2.stats.end+0.8;
+  if(!keepT)A2.t=0;A2.t=Math.min(A2.t,A2.end);A2.pos.clear();
+  if(A2.sel==null||A2.sel>A2.day.length||!isLive(A2.day[A2.sel-1]))A2.sel=pickInteresting();
+  $('#s-guess-out').textContent='';buildTable();renderExplain();renderBalk();renderResult();
+}
+function pickInteresting(){let best=null;for(const c of A2.day){if(isLive(c)&&c.arrive<=A2.t&&(best==null||c.wt>best.wt))best=c;}return best?best.id:(A2.day.find(isLive)||{id:1}).id;}
+function busiestT(){let bt=70,bc=-1;for(let t=20;t<=175;t+=0.5){let n=0;for(const c of A2.day)if(isLive(c)&&c.arrive<=t&&t<c.e2)n++;if(n>bc){bc=n;bt=t;}}return bt;}
 // ===== 側視店面場景（火柴人） =====
 const ROWS=[{y:632,s:1.1},{y:530,s:0.95},{y:440,s:0.8}];
 const REGX=k=>372+k*66, BARX=k=>870+k*58;
 function targets(t){
-  const p=S.p,out=[],w2=[];
-  const inQ1=A2.day.filter(c=>c.arrive<=t&&t<c.s1);
+  const out=[],w2=[];
+  const inQ1=A2.day.filter(c=>isLive(c)&&c.arrive<=t&&t<c.s1);
   const QR=[ROWS[0],ROWS[1]];inQ1.forEach((c,j)=>{const r=Math.floor(j/8),col=j%8;if(r<2){const R=QR[r];out.push([c,318-col*31*R.s-r*8,R.y,'q1',R.s]);}});
   const qOver=Math.max(0,inQ1.length-16);
   for(const c of A2.day){
     if(c.arrive>t)continue;
+    if(c.balk){if(t<c.arrive+0.5)out.push([c,t<c.arrive+0.2?70:20,ROWS[0].y,'balk',ROWS[0].s]);continue;}
+    if(!isLive(c))continue;
     if(t>=c.s1&&t<c.e1)out.push([c,REGX(c.srv1)-22,ROWS[2].y,'sv1',ROWS[2].s]);
     else if(t>=c.e1&&t<c.s2)w2.push(c);
     else if(t>=c.s2&&t<c.e2)out.push([c,BARX(c.srv2)-22,ROWS[2].y,'sv2',ROWS[2].s]);
@@ -888,11 +1140,12 @@ function targets(t){
   }
   w2.sort((a,b)=>a.ord2-b.ord2);
   const WR=[ROWS[0],ROWS[1]];w2.forEach((c,j)=>{const r=Math.floor(j/8),col=j%8;if(r<2){const R=WR[r];out.push([c,572+col*34*R.s+r*8,R.y,'w2',R.s]);}});
-  out.sort((a,b)=>a[2]-b[2]); // 後排先畫
+  out.sort((a,b)=>a[2]-b[2]);
   return{out,over:Math.max(0,w2.length-16),qOver};
 }
-function waitedSoFar(c,t){return (t<c.s1?t-c.arrive:c.w1)+(t<c.e1?0:Math.max(0,Math.min(t,c.s2)-c.e1));}
+function waitedSoFar(c,t){if(c.balk)return 99;return (t<c.s1?t-c.arrive:c.w1)+(t<c.e1?0:Math.max(0,Math.min(t,c.s2)-c.e1));}
 function mood(w){return w>10?2:w>5?1:0;}
+
 const MOODC=[[COL.good,'#DDF3E7'],[COL.warn,'#FFF1CC'],[COL.bad,'#FDE0DD']];
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function drawCup(x,y,fill,scale){ // x,y = 杯子底部中心
@@ -991,12 +1244,12 @@ function drawScene(t){
   ctx.textAlign='left';ctx.fillStyle=COL.ink;ctx.font='700 30px "Noto Sans TC",sans-serif';ctx.fillText(clock(t),110,100);
   ctx.font='15px "Noto Sans TC",sans-serif';ctx.fillStyle=COL.ink2;ctx.fillText(`營業第 ${Math.floor(t)} 分鐘`,110,124);
   // 菜單看板
-  ctx.fillStyle='#2D2A55';rr(336,64,196,150,10);ctx.fill();
-  ctx.fillStyle='#F9E900';ctx.font='900 18px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText('點餐櫃檯 MENU',434,92);
+  ctx.fillStyle='#2D2A55';rr(336,58,196,170,10);ctx.fill();
+  ctx.fillStyle='#F9E900';ctx.font='900 18px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText('MENU',434,84);
   ctx.font='16px "Noto Sans TC",sans-serif';ctx.fillStyle='#fff';ctx.textAlign='left';
-  [['珍珠奶茶','55'],['四季春青茶','35'],['冬瓜檸檬','50'],['芋頭鮮奶','65']].forEach(([n,pz],i)=>{ctx.fillText(n,352,120+i*24);ctx.textAlign='right';ctx.fillText(pz,516,120+i*24);ctx.textAlign='left';});
+  MENU.forEach((m,i)=>{ctx.fillText(m.n,352,110+i*26);ctx.textAlign='right';ctx.fillText(m.price,516,110+i*26);ctx.textAlign='left';});
   // 叫號螢幕
-  const making=A2.day.filter(c=>t>=c.s2&&t<c.e2).map(c=>c.id),ready=A2.day.filter(c=>t>=c.e2&&t<c.e2+0.8).map(c=>c.id);
+  const making=A2.day.filter(c=>isLive(c)&&t>=c.s2&&t<c.e2).map(c=>c.id),ready=A2.day.filter(c=>isLive(c)&&t>=c.e2&&t<c.e2+0.8).map(c=>c.id);
   ctx.fillStyle='#1E1B3F';rr(566,64,238,120,10);ctx.fill();
   ctx.font='700 16px "Noto Sans TC",sans-serif';ctx.textAlign='left';ctx.fillStyle='#C9BEF8';ctx.fillText('製作中',582,92);ctx.fillStyle='#9ED4B6';ctx.fillText('請取餐',582,146);
   ctx.font='700 20px "Noto Sans TC",sans-serif';ctx.fillStyle='#fff';ctx.fillText(making.slice(0,5).map(v=>'#'+v).join(' ')||'—',582,118);ctx.fillStyle='#F9E900';ctx.fillText(ready.slice(0,5).map(v=>'#'+v).join(' ')||'—',582,172);
@@ -1009,22 +1262,27 @@ function drawScene(t){
   pill('飲料調理',966,148,COL.wash,COL.pdeep);
   pill('出口 →',1070,380,COL.wash,COL.pdeep);
 }
+function drawKiosk(x,busy,now){
+  // 自助點餐機：直立螢幕
+  ctx.fillStyle='#4B4570';rr(x-4,262,52,128,8);ctx.fill();
+  ctx.fillStyle=busy?'#9ED4B6':'#C9BEF8';rr(x+3,272,38,56,4);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText(busy?'點餐中':'點餐',x+22,304);
+  ctx.fillStyle='#2D2A55';ctx.fillRect(x+10,340,24,6);
+  return{hy:300};
+}
 function drawCounters(t,now){
-  const p=S.p;
-  // 櫃檯店員（先畫人，再畫檯面遮住下半身）
+  const p=S.plan;
   const s1=[],s2=[];
-  for(let k=0;k<p.c1;k++){const busy=A2.day.find(c=>c.srv1===k&&t>=c.s1&&t<c.e1);s1.push([REGX(k),busy,drawStaff(REGX(k),busy,'','counter',t,now)]);}
-  for(let k=0;k<p.c2;k++){const busy=A2.day.find(c=>c.srv2===k&&t>=c.s2&&t<c.e2);s2.push([BARX(k),busy,drawStaff(BARX(k),busy,'','bar',t,now)]);}
-  // 點餐櫃檯
-  ctx.fillStyle='#CFC6F7';rr(336,340,212,10,4);ctx.fill();ctx.fillStyle='#E9E3FF';ctx.fillRect(340,350,204,56);
-  for(const [x] of s1){ctx.fillStyle=COL.ink2;rr(x+8,318,22,22,3);ctx.fill();ctx.fillStyle='#9ED4B6';ctx.fillRect(x+11,321,16,11);}
-  // 調理檯（含封口機）
+  for(let k=0;k<p.c1+p.kiosk;k++){const busy=A2.day.find(c=>isLive(c)&&c.srv1===k&&t>=c.s1&&t<c.e1);
+    if(k<p.c1)s1.push([REGX(k),busy,drawStaff(REGX(k),busy,'','counter',t,now),'s']);else s1.push([REGX(k),busy,drawKiosk(REGX(k),busy,now),'k']);}
+  for(let k=0;k<p.c2;k++){const busy=A2.day.find(c=>isLive(c)&&c.srv2===k&&t>=c.s2&&t<c.e2);s2.push([BARX(k),busy,drawStaff(BARX(k),busy,'','bar',t,now)]);}
+  ctx.fillStyle='#CFC6F7';rr(336,340,Math.max(212,(p.c1+p.kiosk)*66+80),10,4);ctx.fill();ctx.fillStyle='#E9E3FF';ctx.fillRect(340,350,Math.max(204,(p.c1+p.kiosk)*66+72),56);
+  for(const [x,,,kind] of s1)if(kind==='s'){ctx.fillStyle=COL.ink2;rr(x+8,318,22,22,3);ctx.fill();ctx.fillStyle='#9ED4B6';ctx.fillRect(x+11,321,16,11);}
   ctx.fillStyle='#CFC6F7';rr(838,340,272,10,4);ctx.fill();ctx.fillStyle='#E9E3FF';ctx.fillRect(842,350,264,56);
-  ctx.fillStyle='#B8B0D9';rr(1084,302,24,38,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(1088,308,16,6);
+  if(p.sealer){ctx.fillStyle='#B8B0D9';rr(1084,302,24,38,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(1088,308,16,6);}
   for(const [x,busy] of s2){if(busy)drawCup(x+20,340,(t-busy.s2)/busy.svc2,1.05);}
-  // 標籤與對話框
   ctx.font='500 15px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillStyle=COL.ink2;
-  s1.forEach(([x,b,g],k)=>{ctx.fillText(`櫃檯 ${k+1}`,x+22,400);if(b)staffBubble(x,g.hy-(k%2)*26,b,'counter');});
+  s1.forEach(([x,b,g,kind],k)=>{ctx.fillText(kind==='s'?`櫃檯 ${k+1}`:`點餐機 ${k-p.c1+1}`,x+22,400);if(b&&kind==='s')staffBubble(x,g.hy-(k%2)*26,b,'counter');});
   s2.forEach(([x,b,g],k)=>{ctx.fillText(`調理 ${k+1}`,x+22,400);if(b)staffBubble(x,g.hy-(k%2)*26,b,'bar');});
 }
 function drawCanvas(dt,now){
@@ -1037,497 +1295,591 @@ function drawCanvas(dt,now){
   for(const [c,tx,ty,st,sc] of out){seen.add(c.id);let ps=A2.pos.get(c.id);if(!ps){ps={x:40,y:ROWS[0].y,s:1};A2.pos.set(c.id,ps);}
     const dx=tx-ps.x,dy=ty-ps.y;ps.x+=dx*k;ps.y+=dy*k;ps.s+=(sc-ps.s)*k;ps.st=st;
     const moving=Math.hypot(dx,dy)>3&&!reduceMotion;
-    const a=st==='out'?Math.max(0,1-(t-c.e2)/0.8):1;ctx.globalAlpha=a;
+    const a=st==='out'?Math.max(0,1-(t-c.e2)/0.8):st==='balk'?Math.max(0,1-(t-c.arrive)/0.5):1;ctx.globalAlpha=a;
     const g=drawCustomer(c,ps.x,ps.y,ps.s,t,st,now,moving);
-    if(st==='out'){const pr=(t-c.e2)/0.8;if(c.wt<=10)drawHeart(ps.x,g.hy-26-pr*20,1.4,a);else{ctx.font='700 15px "Noto Sans TC",sans-serif';ctx.fillStyle=COL.ink2;ctx.textAlign='center';ctx.fillText('終於…',ps.x,g.hy-22);}}
+    if(st==='out'){const pr=(t-c.e2)/0.8;if(c.wt<=S.thr)drawHeart(ps.x,g.hy-26-pr*20,1.4,a);else{ctx.font='700 15px "Noto Sans TC",sans-serif';ctx.fillStyle=COL.ink2;ctx.textAlign='center';ctx.fillText('終於…',ps.x,g.hy-22);}}
+    if(st==='balk'){ctx.font='700 16px "Noto Sans TC",sans-serif';ctx.fillStyle=COL.bad;ctx.textAlign='center';ctx.fillText('人太多了…',ps.x+20,g.hy-24);}
     ctx.globalAlpha=1;}
   for(const id of A2.pos.keys())if(!seen.has(id))A2.pos.delete(id);
   ctx.font='700 16px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillStyle=COL.deep;
   if(qOver)ctx.fillText(`門外還有 ${qOver} 位排隊`,203,350);
   if(over)ctx.fillText(`還有 ${over} 位在等飲料`,685,244);
+  const gone=A2.day.filter(c=>c.balk&&c.arrive<=t).length;
+  if(gone){ctx.fillStyle='#fff';ctx.strokeStyle=COL.bad;ctx.lineWidth=2;rr(96,296,214,40,10);ctx.fill();ctx.stroke();ctx.fillStyle=COL.bad;ctx.font='700 17px "Noto Sans TC",sans-serif';ctx.fillText(`已有 ${gone} 位看了就走`,203,322);}
 }
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*LW/r.width,y=(e.clientY-r.top)*LH/r.height;
   let best=null,bd=32*32;for(const [id,ps] of A2.pos){const cy=ps.y-36*(ps.s||1);const d=(ps.x-x)**2+(cy-y)**2;if(d<bd){bd=d;best=id;}}
-  if(best!=null){A2.sel=best;renderExplain();updateTable(true);}});
+  if(best!=null&&isLive(A2.day[best-1])){A2.sel=best;renderExplain();updateTable(true);}});
+function itemsTxt(c){const cnt={};c.items.forEach(i=>cnt[i]=(cnt[i]||0)+1);return Object.entries(cnt).map(([i,n])=>MENU[i].n+(n>1?`×${n}`:'')).join('、');}
 function buildTable(){
-  let h=`<thead><tr class="grp"><th></th><th colspan="2">顧客到達</th><th colspan="5">點餐櫃檯</th><th colspan="6">飲料調理</th><th></th></tr><tr><th>序號</th><th>到達間隔</th><th>到達時間</th><th>開始</th><th>處理時間</th><th>完成</th><th>櫃檯</th><th>點餐等候</th><th>杯數</th><th>開始</th><th>處理時間</th><th>完成</th><th>調理員</th><th>等餐等候</th><th>總等候</th></tr></thead><tbody>`;
-  for(const c of A2.day)h+=`<tr data-id="${c.id}"><td>${c.id}</td><td>${dur(c.gap)}</td><td>${clock(c.arrive)}</td><td>${clock(c.s1)}</td><td>${dur(c.svc1)}</td><td>${clock(c.e1)}</td><td>${c.srv1+1}</td><td>${dur(c.w1)}</td><td>${c.cups}</td><td>${clock(c.s2)}</td><td>${dur(c.svc2)}</td><td>${clock(c.e2)}</td><td>${c.srv2+1}</td><td>${dur(c.w2)}</td><td class="${c.wt>S.thr?'hi':''}">${dur(c.wt)}</td></tr>`;
+  let h=`<thead><tr class="grp"><th></th><th colspan="2">客人到達</th><th colspan="5">點餐（櫃檯／點餐機）</th><th colspan="6">飲料調理</th><th></th></tr><tr><th>序號</th><th>到達間隔</th><th>到達時間</th><th>開始</th><th>處理時間</th><th>完成</th><th>窗口</th><th>點餐等候</th><th>杯數・金額</th><th>開始</th><th>處理時間</th><th>完成</th><th>調理員</th><th>等餐等候</th><th>總等候</th></tr></thead><tbody>`;
+  for(const c of A2.day){
+    if(c.menuLost)continue;
+    if(c.balk){h+=`<tr data-id="${c.id}" class="balkrow"><td>${c.id}</td><td>${dur(c.gap)}</td><td>${clock(c.arrive)}</td><td colspan="12">看了就走（店裡已有 ${c.insys} 人在等）</td></tr>`;continue;}
+    if(c.pre){h+=`<tr data-id="${c.id}" class="balkrow"><td>${c.id}</td><td>${dur(c.gap)}</td><td>${clock(c.arrive)}</td><td colspan="12">大單預約，開店前已做好（${c.cups} 杯）</td></tr>`;continue;}
+    const win=c.kind1==='k'?`機 ${c.srv1-S.plan.c1+1}`:`櫃 ${c.srv1+1}`;
+    h+=`<tr data-id="${c.id}"><td>${c.id}</td><td>${dur(c.gap)}</td><td>${clock(c.arrive)}</td><td>${clock(c.s1)}</td><td>${dur(c.svc1)}</td><td>${clock(c.e1)}</td><td>${win}${c.cash?'・現金':''}</td><td>${dur(c.w1)}</td><td>${c.cups} 杯・${c.price}</td><td>${clock(c.s2)}</td><td>${dur(c.svc2)}</td><td>${clock(c.e2)}</td><td>${c.srv2+1}</td><td>${dur(c.w2)}</td><td class="${c.wt>S.thr?'hi':''}">${dur(c.wt)}</td></tr>`;
+  }
   $('#s-table').innerHTML=h+'</tbody>';
-  $$('#s-table tbody tr').forEach(tr=>tr.addEventListener('click',()=>{A2.sel=+tr.dataset.id;renderExplain();updateTable(false);}));
+  $$('#s-table tbody tr').forEach(tr=>tr.addEventListener('click',()=>{const c=A2.day[+tr.dataset.id-1];if(!isLive(c))return;A2.sel=c.id;renderExplain();updateTable(false);}));
   updateTable(false);
 }
 function updateTable(scroll){
   const t=A2.t;
   $$('#s-table tbody tr').forEach(tr=>{const c=A2.day[+tr.dataset.id-1];let cls='';
-    if(t<c.arrive)cls='future';else if(t<c.s1)cls='q1';else if(t<c.e1)cls='sv1';else if(t<c.s2)cls='w2';else if(t<c.e2)cls='sv2';
+    if(!isLive(c))cls='balkrow'+(t<c.arrive?' future':'');
+    else{if(t<c.arrive)cls='future';else if(t<c.s1)cls='q1';else if(t<c.e1)cls='sv1';else if(t<c.s2)cls='w2';else if(t<c.e2)cls='sv2';}
     if(c.id===A2.sel)cls+=' sel';if(tr.className!==cls)tr.className=cls;
     if(scroll&&c.id===A2.sel&&!$('#v1-table').hidden){const wrap=tr.closest('.tablewrap');wrap.scrollTop=tr.offsetTop-wrap.clientHeight/2;}});
 }
 function renderExplain(){
-  const c=A2.day[A2.sel-1];if(!c){$('#s-explain').innerHTML='';return;}
-  const prev=A2.day[c.id-2];const p=S.p;
-  const arrLine=prev?`到達 = 第 ${prev.id} 位到達 ${clock(prev.arrive)} ＋ 間隔 ${dur(c.gap)} ＝ ${clock(c.arrive)}`:`到達 = 開店 17:00:00 ＋ 間隔 ${dur(c.gap)} ＝ ${clock(c.arrive)}`;
-  const who1=p.c1>1?`最早空出的櫃檯（櫃檯 ${c.srv1+1}）`:'櫃檯空出';const who2=p.c2>1?`最早空出的調理員（調理 ${c.srv2+1}）`:'調理員空出';
-  const fr1=c.free1>0?clock(c.free1):'17:00:00',fr2=c.free2>0?clock(c.free2):'17:00:00';
+  const c=A2.day[A2.sel-1];if(!c||!isLive(c)){$('#s-explain').innerHTML='';return;}
+  const p=S.plan;
+  const who1=p.c1+p.kiosk>1?`最早空出的窗口（${c.kind1==='k'?'點餐機 '+(c.srv1-p.c1+1):'櫃檯 '+(c.srv1+1)}）`:'櫃檯空出';const who2=p.c2>1?`最早空出的調理員（調理 ${c.srv2+1}）`:'調理員空出';
+  const fr1=c.free1>0?clock(c.free1):'11:00:00',fr2=c.free2>0?clock(c.free2):'11:00:00';
   const md=mood(c.wt);
   $('#s-explain').innerHTML=`
-  <p><span class="badge" style="background:${COL.hi};color:${COL.ink}">第 ${c.id} 位顧客</span>　<span class="c-grey">點畫面上的顧客或表格列可切換</span></p>
-  <div class="eq">${arrLine}</div>
+  <p><span class="badge" style="background:${COL.hi};color:${COL.ink}">第 ${c.id} 位客人</span>　<span class="c-grey">${clock(c.arrive)} 到店；點了 ${itemsTxt(c)}，共 ${c.price} 元</span></p>
   <div class="eq">點餐開始 = MAX(到達 ${clock(c.arrive)}, ${who1} ${fr1}) ＝ ${clock(c.s1)}</div>
-  <p>${c.w1>0.005?`櫃檯還在忙，排隊 <b>${durZh(c.w1)}</b>；到達時前面有 ${c.q1} 人。`:'到達時櫃檯有空，不用排隊。'}點餐花了 ${durZh(c.svc1)}，${clock(c.e1)} 領到號碼牌。</p>
+  <p>${c.w1>0.005?`排隊 <b>${durZh(c.w1)}</b>（前面有 ${c.q1} 人）。`:'不用排隊。'}點餐${c.cash?'付現金':'用行動支付'}，花了 ${durZh(c.svc1)}。</p>
   <div class="eq">調理開始 = MAX(點餐完成 ${clock(c.e1)}, ${who2} ${fr2}) ＝ ${clock(c.s2)}</div>
-  <p>${c.w2>0.005?`調理區還有前面的單，等了 <b>${durZh(c.w2)}</b>；前面還有 ${c.q2} 杯在排。`:'調理員剛好有空，馬上開始做。'}這張單有 ${c.cups} 杯，調理共 ${durZh(c.svc2)}，${clock(c.e2)} 取餐離開。</p>
-  <div class="eq">總等候 = 點餐等候 ${dur(c.w1)} ＋ 等餐等候 ${dur(c.w2)} ＝ <b style="color:${MOODC[md][0]===COL.warn?COL.warnT:MOODC[md][0]}">${dur(c.wt)}</b>（在店裡共 ${dur(c.e2-c.arrive)}）</div>`;
+  <p>${c.w2>0.005?`等了 <b>${durZh(c.w2)}</b>（前面還有 ${c.q2} 杯）。`:'調理員剛好有空。'}${c.cups} 杯做了 ${durZh(c.svc2)}，${clock(c.e2)} 取餐。</p>
+  <div class="eq">總等候 = ${dur(c.w1)} ＋ ${dur(c.w2)} ＝ <b style="color:${MOODC[md][0]===COL.warn?COL.warnT:MOODC[md][0]}">${dur(c.wt)}</b>${c.wt>S.thr?'（超過 15 分鐘）':''}</div>`;
+}
+function renderBalk(){
+  const st=A2.stats;if(!st)return;
+  const lostRev=A2.day.filter(c=>c.balk).reduce((s,c)=>s+c.price,0);
+  $('#s-balk-key').innerHTML=`今天 <b class="c-coral">${st.balk}</b> 位看了就走<br><span style="font-size:.65em;font-weight:500">少賺營收 ${money(lostRev)}（占到店客人 ${pct(st.balk/st.N)}）</span>`;
+  const b=A2.day.find(c=>c.balk);
+  $('#s-balk-explain').innerHTML=b?`<div class="eq">第 ${b.id} 位：${clock(b.arrive)} 到店，店裡已有 ${b.insys} 人在等 → 離開機率 ${Math.round(Math.min(BALK.max,(b.insys-BALK.start)/BALK.slope)*100)}% → 他走了，少了 ${b.price} 元</div>`:'';
 }
 function renderLive(){
-  const t=A2.t;let inStore=0,q1=0,w2=0,done=0,sw=0,mx=0;
-  for(const c of A2.day){if(c.arrive<=t&&t<c.e2)inStore++;if(c.arrive<=t&&t<c.s1)q1++;if(c.e1<=t&&t<c.s2)w2++;if(c.e2<=t){done++;sw+=c.wt;if(c.wt>mx)mx=c.wt;}}
-  $('#s-live').innerHTML=tile('店內顧客',inStore,'人')+tile('排隊點餐',q1,'人')+tile('等飲料',w2,'人（已點餐）')+tile('已取餐',`${done}`,`共 ${S.n} 位`)+tile('已取餐者平均總等候',done?dur(sw/done):'—','分:秒')+tile('目前最長總等候',done?dur(mx):'—','分:秒');
+  const t=A2.t;let inStore=0,q1=0,w2=0,done=0,sw=0,ok=0,gone=0;
+  for(const c of A2.day){if(c.balk){if(c.arrive<=t)gone++;continue;}if(!isLive(c))continue;if(c.arrive<=t&&t<c.e2)inStore++;if(c.arrive<=t&&t<c.s1)q1++;if(c.e1<=t&&t<c.s2)w2++;if(c.e2<=t){done++;sw+=c.wt;if(c.wt<=S.thr)ok++;}}
+  $('#s-live').innerHTML=tile('時間',clock(t).slice(0,5),'11:00–14:00')+tile('店內客人',inStore,`排隊 ${q1}・等飲料 ${w2}`)+tile('已取餐',done,'位')+tile('平均總等候',done?dur(sw/done):'—','分:秒（已取餐者）')+tile('15 分內取餐',done?pct(ok/done):'—','已取餐者')+tile('看了就走',gone,'位');
 }
 function renderResult(){
   const st=A2.stats,out=$('#s-guess-out');
   if(!A2.revealed){renderN3();return;}
   N3.res[N3.k]=st;renderN3();
-  const g=parseFloat($('#s-guess').value);
-  if(isFinite(g)){const ok=Math.abs(g-st.wt)<1;out.className='feedback'+(ok?' ok':'');
-    out.innerHTML=`你猜 ${g} 分鐘，第 ${N3.k+1} 晚的平均總等候是 ${f1(st.wt)} 分鐘。${ok?'直覺很準！':g<st.wt?`低估了 ${f1(st.wt-g)} 分鐘。很多人第一次都會低估：每站「平均」都忙得過來，為什麼還要等這麼久？`:`高估了 ${f1(g-st.wt)} 分鐘。`}`;}
-  else{out.className='feedback';out.textContent=`第 ${N3.k+1} 晚的平均總等候是 ${f1(st.wt)} 分鐘。`;}
+  const g=parseFloat($('#s-guess').value),g2=parseFloat($('#s-guess2').value);
+  let h=`第 ${N3.k+1} 天：平均總等候 <b>${f1(st.wt)}</b> 分鐘，<b>${st.balk}</b> 位看了就走。`;
+  if(isFinite(g))h+=` 你猜 ${g} 分鐘，${Math.abs(g-st.wt)<1?'很準！':g<st.wt?`低估了 ${f1(st.wt-g)} 分鐘。`:`高估了 ${f1(g-st.wt)} 分鐘。`}`;
+  if(isFinite(g2))h+=` 走掉的人你猜 ${g2} 位${Math.abs(g2-st.balk)<=1?'，很接近！':'。'}`;
+  if(isFinite(g)&&g<st.wt)h+=' 很多人第一次都會低估：平均人力好像夠，為什麼還要等這麼久？';
+  out.className='feedback';out.innerHTML=h;
 }
-function setLabel(p){const m2=(p.d2min+p.d2max)/2;return `每 ${(+p.arrMean).toFixed(1)} 分鐘來 1 位、每杯 ${f2(p.d2min)}–${f2(p.d2max)} 分（${DIST[p.d2type]}）、平均每單 ${f2(cupMom(p.cupP).EN)} 杯、櫃檯 ${p.c1} 人、調理 ${p.c2} 人`;}
 function renderN3(){
-  $('#n3-set').textContent='設定：'+setLabel(S.p);
-  const rows=N3.res.map((r,i)=>[i,r]);const done=N3.res.filter(Boolean);
-  let h=`<thead><tr><th>哪一晚</th><th>平均總等候</th><th>點餐等候</th><th>等餐等候</th><th>超過 10 分</th><th>最長</th></tr></thead><tbody>`;
-  for(const [i,r] of rows)h+=`<tr class="${i===N3.k?'cur':''}"><td>第 ${i+1} 晚</td>`+(r?`<td><b>${f1(r.wt)}</b></td><td>${f1(r.w1)}</td><td>${f1(r.w2)}</td><td>${pct(r.over)}</td><td>${f1(r.max)}</td>`:`<td colspan="5" class="c-grey" style="text-align:center">尚未完成</td>`)+`</tr>`;
-  if(done.length>=2){const m=k=>mean(done.map(r=>r[k]));h+=`<tr class="avg"><td>${done.length} 晚平均</td><td>${f1(m('wt'))}</td><td>${f1(m('w1'))}</td><td>${f1(m('w2'))}</td><td>${pct(m('over'))}</td><td>${f1(m('max'))}</td></tr>`;}
+  const done=N3.res.filter(Boolean);
+  let h=`<thead><tr><th>哪一天</th><th>平均等候</th><th>15 分內</th><th>走掉</th><th>營收</th><th>利潤</th></tr></thead><tbody>`;
+  N3.res.forEach((r,i)=>{h+=`<tr class="${i===N3.k?'cur':''}"><td>第 ${i+1} 天</td>`+(r?`<td><b>${f1(r.wt)}</b></td><td>${pct(r.ach)}</td><td>${r.balk}</td><td>${Math.round(r.rev).toLocaleString()}</td><td>${Math.round(r.profit).toLocaleString()}</td>`:`<td colspan="5" class="c-grey" style="text-align:center">尚未完成</td>`)+`</tr>`;});
+  if(done.length>=2){const m=k=>mean(done.map(r=>r[k]));h+=`<tr class="avg"><td>${done.length} 天平均</td><td>${f1(m('wt'))}</td><td>${pct(m('ach'))}</td><td>${f1(m('balk'))}</td><td>${Math.round(m('rev')).toLocaleString()}</td><td>${Math.round(m('profit')).toLocaleString()}</td></tr>`;}
   $('#n3-table').innerHTML=h+'</tbody>';
   const note=$('#n3-note');
-  if(done.length===3){const w=done.map(r=>r.wt),lo=Math.min(...w),hi=Math.max(...w);note.innerHTML=`同樣的設定，三晚的平均等候從 <b>${f1(lo)}</b> 到 <b>${f1(hi)}</b> 分鐘，差了 ${f1(hi-lo)} 分鐘。一晚的結果不能代表整體，到第 2 頁模擬 1,000 晚看看。`;}
-  else note.innerHTML=`<span class="c-grey">播完一晚（或按「直接看整晚結果」）就會記錄。</span>`;
+  if(done.length===3){const w=done.map(r=>r.wt),lo=Math.min(...w),hi=Math.max(...w);note.innerHTML=`同樣的設定，三天的平均等候從 <b>${f1(lo)}</b> 到 <b>${f1(hi)}</b> 分鐘。一天的結果不能代表整體，下一步模擬 1,000 天看看。`;}
+  else note.innerHTML=`<span class="c-grey">單位：分鐘、人、NT$（利潤未計商譽）。播完一天就會記錄；第 5 步可以三天一次算完。</span>`;
 }
 function loadNight(k,play){N3.k=k;$$('[data-night]').forEach(b=>b.classList.toggle('on',+b.dataset.night===k));A2.sel=null;newDay(false);A2.revealed=false;renderResult();setPlaying(!!play);}
 $$('[data-night]').forEach(b=>b.addEventListener('click',()=>loadNight(+b.dataset.night,true)));
-function renderOps(){
-  const p=S.p,m2=(p.d2min+p.d2max)/2;
-  const EN=cupMom(p.cupP).EN;
-  $('#o-arr-o').textContent=`${(+p.arrMean).toFixed(1)} 分`;$('#o-prep-o').textContent=`${f2(m2)} 分`;
-  $('#o-note').textContent=`每小時約 ${Math.round(60/p.arrMean)} 位；每杯 ${f2(p.d2min)}–${f2(p.d2max)} 分（均勻分配），平均每單 ${f2(EN)} 杯，每單平均 ${f2(EN*m2)} 分；點餐 1–2 分`;
-  const r=rho(p),a=rhoState(r.r1),b=rhoState(r.r2);
-  $('#o-chips').innerHTML=`<span class="chip ${a[0]}">櫃檯利用率 <b>${Math.round(r.r1*100)}%</b> ${a[1]}</span><span class="chip ${b[0]}">調理利用率 <b>${Math.round(r.r2*100)}%</b> ${b[1]}</span>`;
+function renderChips(){
+  const c=caps(S.plan),rates=hourRates(S.env),peak=Math.max(...rates);
+  const r1=peak/c.c1,r2=peak/c.c2,a=rhoState(r1),b=rhoState(r2);
+  $('#o-chips').innerHTML=`<span class="chip ${a[0]}">尖峰櫃檯利用率 <b>${Math.round(r1*100)}%</b> ${a[1]}</span><span class="chip ${b[0]}">尖峰調理利用率 <b>${Math.round(r2*100)}%</b> ${b[1]}</span>`;
 }
-function opsChange(full){
-  const m2=+$('#o-prep').value;Object.assign(S.p,{arrMean:+$('#o-arr').value,d2min:+(m2-0.5).toFixed(2),d2max:+(m2+0.5).toFixed(2),d2type:'uniform',c1:+$('#o-c1').value,c2:+$('#o-c2').value});
-  renderOps();if(full){N3.res=[null,null,null];$('#s-guess-out').textContent='';loadNight(0,false);}
-}
-['#o-arr','#o-prep'].forEach(s=>{$(s).addEventListener('input',()=>opsChange(false));$(s).addEventListener('change',()=>opsChange(true));});
-['#o-c1','#o-c2'].forEach(s=>$(s).addEventListener('change',()=>opsChange(true)));
 function setPlaying(v){A2.playing=v;$('#s-play').textContent=v?'暫停':(A2.t>=A2.end?'從頭播放':'播放');}
 $('#s-play').addEventListener('click',()=>{if(A2.t>=A2.end){A2.t=0;A2.pos.clear();A2.revealed=false;renderResult();$('#s-guess-out').textContent='';}setPlaying(!A2.playing);});
 $('#s-speed').addEventListener('change',e=>A2.speed=+e.target.value);
 $('#s-restart').addEventListener('click',()=>{A2.t=0;A2.pos.clear();A2.revealed=false;renderResult();$('#s-guess-out').textContent='';setPlaying(true);});
 $('#s-end').addEventListener('click',()=>{A2.t=A2.end;setPlaying(false);A2.revealed=true;renderResult();updateTable(false);renderLive();});
 $('#s-step').addEventListener('click',()=>{setPlaying(false);const t=A2.t+1e-6;let nx=Infinity;
-  for(const c of A2.day)for(const v of [c.arrive,c.s1,c.e1,c.s2,c.e2])if(v>t&&v<nx)nx=v;
-  if(nx<Infinity){A2.t=nx+1e-4;const ev=A2.day.find(c=>[c.arrive,c.s1,c.e1,c.s2,c.e2].some(v=>Math.abs(v-nx)<1e-9));if(ev){A2.sel=ev.id;renderExplain();}updateTable(true);renderLive();}});
-$('#s-guess').addEventListener('change',()=>{if(A2.revealed)renderResult();});
+  for(const c of A2.day){const vs=isLive(c)?[c.arrive,c.s1,c.e1,c.s2,c.e2]:c.balk?[c.arrive]:[];for(const v of vs)if(v>t&&v<nx)nx=v;}
+  if(nx<Infinity){A2.t=nx+1e-4;const ev=A2.day.find(c=>isLive(c)&&[c.arrive,c.s1,c.e1,c.s2,c.e2].some(v=>Math.abs(v-nx)<1e-9));if(ev){A2.sel=ev.id;renderExplain();}updateTable(true);renderLive();}});
+['#s-guess','#s-guess2'].forEach(s=>$(s).addEventListener('change',()=>{if(A2.revealed)renderResult();}));
 function csvText(){
-  const rows=[['序號','到達間隔','到達時間','點餐開始','點餐處理時間','點餐完成','櫃檯','點餐排隊人數','點餐等候','杯數','調理開始','調理處理時間','調理完成','調理員','調理排隊人數','等餐等候','總等候']];
-  for(const c of A2.day)rows.push([c.id,dur(c.gap),clock(c.arrive),clock(c.s1),dur(c.svc1),clock(c.e1),c.srv1+1,c.q1,dur(c.w1),c.cups,clock(c.s2),dur(c.svc2),clock(c.e2),c.srv2+1,c.q2,dur(c.w2),dur(c.wt)]);
+  const rows=[['序號','到達時間','結果','點餐窗口','付款','點餐開始','點餐處理時間','點餐完成','點餐等候','品項','杯數','金額','調理開始','調理處理時間','調理完成','調理員','等餐等候','總等候']];
+  for(const c of A2.day){if(c.menuLost)continue;
+    if(!isLive(c)){rows.push([c.id,clock(c.arrive),c.balk?'看了就走':'大單預約','','','','','','',itemsTxt(c),c.cups,c.price,'','','','','','']);continue;}
+    rows.push([c.id,clock(c.arrive),'取餐',c.kind1==='k'?'點餐機':'櫃檯',c.cash?'現金':'行動支付',clock(c.s1),dur(c.svc1),clock(c.e1),dur(c.w1),itemsTxt(c),c.cups,c.price,clock(c.s2),dur(c.svc2),clock(c.e2),c.srv2+1,dur(c.w2),dur(c.wt)]);}
   return rows.map(r=>r.join(',')).join('\n');
 }
 $('#s-copy').addEventListener('click',e=>copyText(csvText(),null,e.currentTarget));
-$('#s-dl').addEventListener('click',()=>{const blob=new Blob(['﻿'+csvText()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Jodus飲品店_第${N3.k+1}晚.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);});
-$$('[data-v1]').forEach(b=>b.addEventListener('click',()=>{const tb=b.dataset.v1==='table';$$('[data-v1]').forEach(x=>x.classList.toggle('on',x===b));$('#v1-anim').hidden=tb;$('#v1-legend').hidden=tb;$('#v1-table').hidden=!tb;if(tb)updateTable(true);}));
+$('#s-dl').addEventListener('click',()=>{const blob=new Blob(['﻿'+csvText()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Jodus飲品店_第${N3.k+1}天.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);});
+$$('[data-v1]').forEach(b=>b.addEventListener('click',()=>{const tb=b.dataset.v1==='table';$$('[data-v1]').forEach(x=>x.classList.toggle('on',x===b));$('#v1-anim').hidden=tb;$('#v1-table').hidden=!tb;if(tb)updateTable(true);}));
 let lastUI=0;
 function frame(now){
   const dt=Math.min(0.1,(now-(frame.last||now))/1000);frame.last=now;
   if(A2.playing){A2.t+=dt*A2.speed;if(A2.t>=A2.end){A2.t=A2.end;setPlaying(false);A2.revealed=true;renderResult();}}
-  if(st.tab===1){if(!$('#v1-anim').hidden)drawCanvas(dt,now);if(now-lastUI>250){lastUI=now;renderLive();updateTable(false);}}
+  if(st.ch===1&&st.s<=5){if(!$('#v1-anim').hidden)drawCanvas(dt,now);if(now-lastUI>250){lastUI=now;renderLive();updateTable(false);}}
   requestAnimationFrame(frame);
 }
 
 // ================================================================
-// 2 重複模擬
+// 第 1 章第 6、7 步：重複模擬與現況成績單
 // ================================================================
-const R={reps:[],prev:null,prevLab:'',curLab:'',busy:false,thr:10};
-function addReps(k){
-  if(R.busy)return;const target=Math.min(5000,R.reps.length+k);R.busy=true;R.curLab=setLabel(S.p);
-  const step=()=>{const n=Math.min(target,R.reps.length+Math.max(5,Math.ceil(k/25)));
-    for(let i=R.reps.length;i<n;i++)R.reps.push(dayStats(simulate(S.p,S.seed+i,S.n,true),R.thr));
-    renderRepeat();if(R.reps.length<target&&!reduceMotion)requestAnimationFrame(step);else{for(let i=R.reps.length;i<target;i++)R.reps.push(dayStats(simulate(S.p,S.seed+i,S.n,true),R.thr));R.busy=false;renderRepeat();}};
+// cache：從亂數種子 seed 起算的每日結果（第 k 天用 seed+k）；n：目前顯示的天數
+const R={cache:[],n:0,seed:17,done:new Set(),prev:null,prevSeed:null,prevN:0,busy:false,job:0};
+const REP_N=[1,50,200,1000];
+function dayAt(seed,i){return dayStats(simulate(S.env,S.plan,seed+i),S.plan,S.thr);}
+function runRep(target){
+  R.n=target;R.done.add(target);const job=++R.job;
+  if(R.cache.length>=target){renderRepeat();renderRec();return;}
+  R.busy=true;const start=R.cache.length,chunk=Math.max(5,Math.ceil((target-start)/25));
+  const step=()=>{if(job!==R.job)return;const n=Math.min(target,R.cache.length+chunk);
+    for(let i=R.cache.length;i<n;i++)R.cache.push(dayAt(R.seed,i));
+    if(R.cache.length<target&&!reduceMotion){renderRepeat(R.cache.length);requestAnimationFrame(step);}
+    else{for(let i=R.cache.length;i<target;i++)R.cache.push(dayAt(R.seed,i));R.busy=false;renderRepeat();renderRec();}};
   step();
 }
-function recomputeReps(){const n=R.reps.length||100;R.reps=runReps(S.p,n,S.seed,R.thr,S.n);R.curLab=setLabel(S.p);renderRepeat();}
-function syncRepeat(){$('#r-set').textContent=setLabel(S.p);if(R.curLab&&R.curLab!==setLabel(S.p)){if(R.reps.length){R.prev=R.reps.map(r=>r.wt);R.prevLab=R.curLab;}recomputeReps();}}
-function renderRepeat(){
-  const a=R.reps.map(r=>r.wt),n=a.length;
-  $('#r-legend').innerHTML=`<span><i class="sq" style="background:var(--blue)"></i>這次實驗：${esc(R.curLab||setLabel(S.p))}</span>`+(R.prev?`<span><i class="sq" style="background:${COL.axis}"></i>上一次實驗：${esc(R.prevLab)}</span>`:'');
-  if(!n){$('#r-tiles').innerHTML='';emptySVG($('#r-hist'),'按左側按鈕開始模擬');$('#r-run').innerHTML='';$('#r-ci-note').textContent='';return;}
-  const [lo,hi]=ci95(a);const over=mean(R.reps.map(r=>r.over));
-  $('#r-tiles').innerHTML=tile('已模擬',`${n.toLocaleString()} 晚`,`每晚 ${S.n} 位顧客`)+tile('平均總等候',f1(mean(a)),`分；95% 信賴區間 ${f1(lo)}–${f1(hi)}`)+tile('標準差',f1(sd(a)),'分（晚與晚之間）')+tile('中位數／第 90 百分位',`${f1(quant(a,.5))} / ${f1(quant(a,.9))}`,'分鐘')+tile('最好／最差的一晚',`${f1(Math.min(...a))} / ${f1(Math.max(...a))}`,'分鐘')+tile(`等超過 ${R.thr} 分的顧客`,pct(over),'所有晚平均');
+function setSeed(v){v=Math.max(1,Math.min(99999,Math.round(+v)||17));$('#seed-in').value=v;if(v===R.seed)return;
+  if(R.n){R.prev=R.cache.slice(0,R.n).map(r=>r.wt);R.prevSeed=R.seed;}
+  R.seed=v;R.cache=[];R.job++;R.busy=false;
+  const keep=[...R.done];R.done=new Set();
+  if(R.n){const n=R.n;for(const k of keep)if(k!==n)R.done.add(k);for(let i=0;i<Math.max(n,...keep);i++)R.cache.push(dayAt(R.seed,i));R.n=n;R.done.add(n);}
+  renderRepeat();renderRec();
+}
+function renderRepeat(nShow){
+  const n=nShow||R.n,a=R.cache.slice(0,n).map(r=>r.wt),reps=R.cache.slice(0,n);
+  $('#r-legend').innerHTML=`<span><i class="sq" style="background:var(--blue)"></i>種子 ${R.seed}</span>`+(R.prev?`<span><i class="sq" style="background:${COL.axis}"></i>種子 ${R.prevSeed}（上一群客人）</span>`:'');
+  if(!n){$('#r-key').innerHTML='';$('#r-tiles').innerHTML=tile('已模擬','0 天',`亂數種子 ${R.seed}`)+tile('平均總等候','—','分')+tile('15 分內取餐','—','服務達成率')+tile('最好／最差的一天','—','分鐘')+tile('看了就走','—','位／天')+tile('每天利潤','—','NT$');
+    emptySVG($('#r-hist'),'按右側「模擬 1／50／200／1,000 天」開始');$('#r-run').innerHTML='';$('#r-ci-note').textContent='';return;}
+  const [lo,hi]=ci95(a),ach=mean(reps.map(r=>r.ach)),balk=mean(reps.map(r=>r.balk)),pr=mean(reps.map(r=>r.profit));
+  $('#r-tiles').innerHTML=tile('已模擬',`${n.toLocaleString()} 天`,`亂數種子 ${R.seed}`)+tile('平均總等候',f1(mean(a)),n>1?`分；95% CI ${f1(lo)}–${f1(hi)}`:'分（只有 1 天）')+tile('15 分內取餐',pct(ach),'服務達成率')+tile('最好／最差的一天',`${f1(Math.min(...a))} / ${f1(Math.max(...a))}`,'分鐘')+tile('看了就走',f1(balk),'位／天')+tile('每天利潤',Math.round(pr).toLocaleString(),'NT$（未計商譽）');
+  $('#r-key').innerHTML=n>1?`${n.toLocaleString()} 天：平均等 <b>${f1(mean(a))}</b> 分<br><span style="font-size:.65em;font-weight:500">95% 信賴區間 ${f1(lo)}–${f1(hi)} 分</span>`:`1 天：平均等 <b>${f1(a[0])}</b> 分<br><span style="font-size:.65em;font-weight:500">只有一天，看不出波動有多大</span>`;
   const series=[],markers=[];
-  if(R.prev){series.push({vals:R.prev,color:COL.axis});markers.push({x:mean(R.prev),label:`上一次平均 ${f1(mean(R.prev))} 分`,color:COL.muted,tcolor:COL.ink2,dash:true});}
-  series.push({vals:a,color:COL.pri});markers.push({x:mean(a),label:`這次平均 ${f1(mean(a))} 分`,color:COL.ink,dash:true});
+  if(R.prev){series.push({vals:R.prev,color:COL.axis});markers.push({x:mean(R.prev),label:`種子 ${R.prevSeed}：${f1(mean(R.prev))} 分`,color:COL.muted,tcolor:COL.ink2,dash:true});}
+  series.push({vals:a,color:COL.pri});markers.push({x:mean(a),label:`平均 ${f1(mean(a))} 分`,color:COL.ink,dash:true});
   const all=series.flatMap(x=>x.vals),rng=Math.max(...all)-Math.min(...all);
-  histChart($('#r-hist'),{series,binW:a.length<30?2:Math.max(0.5,niceStep(rng,25)),xLabel:'該晚 100 位顧客的平均總等候（分鐘）',markers});
+  histChart($('#r-hist'),{series,binW:all.length<30?2:Math.max(0.5,niceStep(rng,25)),xLabel:'該天客人的平均總等候（分鐘）',markers});
   const pts=[],band=[];let s=0,ss=0;
   a.forEach((v,i)=>{s+=v;ss+=v*v;const k=i+1,m=s/k;pts.push([k,m]);if(k>1){const sdv=Math.sqrt(Math.max(0,(ss-k*m*m)/(k-1)));band.push([k,m-1.96*sdv/Math.sqrt(k),m+1.96*sdv/Math.sqrt(k)]);}});
-  const ymax=Math.max(...pts.map(p=>p[1]),...band.slice(Math.min(band.length-1,4)).map(b=>b[2]))*1.1;
-  lineChart($('#r-run'),{series:[{pts,color:COL.pri,band:band.slice(4),bandColor:'#E6E0FD'}],x0:1,x1:Math.max(10,n),y0:0,y1:Math.max(5,ymax),xLabel:'模擬晚數',yLabel:'累計平均（分）',note:'淡紫色帶狀＝95% 信賴區間'});
-  $('#r-ci-note').textContent=`目前：${n} 晚，標準差 ${f2(sd(a))} 分，區間半寬 = 1.96 × ${f2(sd(a))} ÷ √${n} = ${f2((hi-lo)/2)} 分。`;
-  renderRGuess();
+  const ymax=Math.max(...pts.map(p=>p[1]),...(band.length>4?band.slice(4).map(b=>b[2]):[0]))*1.1;
+  lineChart($('#r-run'),{series:[{pts,color:COL.pri,band:band.slice(4),bandColor:'#E6E0FD'}],x0:1,x1:Math.max(10,n),y0:0,y1:Math.max(5,ymax),xLabel:'模擬天數',yLabel:'累計平均（分）',M:{l:66,r:24,t:12,b:50}});
+  $('#r-ci-note').textContent=n>1?`目前：${n} 天，標準差 ${f2(sd(a))} 分，區間半寬 = 1.96 × ${f2(sd(a))} ÷ √${n} = ${f2((hi-lo)/2)} 分。`:'';
+  $$('[data-rep]').forEach(b=>b.classList.toggle('primary',+b.dataset.rep===R.n));
 }
-function renderRGuess(){const g=parseFloat($('#r-guess').value);const el=$('#r-guess-out');if(!isFinite(g)||!R.reps.length||!el.dataset.on){el.textContent='';return;}
-  const over=mean(R.reps.map(r=>r.over))*100;el.className='feedback'+(Math.abs(g-over)<5?' ok':'');
-  el.innerHTML=`你猜 ${g}%，${R.reps.length} 晚模擬的結果是 ${over.toFixed(1)}% 的顧客等超過 ${R.thr} 分鐘。${Math.abs(g-over)<5?'很接近！':'平均等候沒超過 10 分鐘，卻有這麼多人超過，這就是尾端風險。'}`;}
-$$('[data-rep]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.rep;addReps(v==='to1000'?Math.max(0,1000-R.reps.length):+v);}));
-$('#r-reset').addEventListener('click',()=>{R.reps=[];R.prev=null;renderRepeat();});
-$('#r-back').addEventListener('click',()=>setTab(1));
-$('#r-thr').addEventListener('change',e=>{R.thr=Math.max(1,Math.min(60,+e.target.value||10));e.target.value=R.thr;recomputeReps();});
-$('#r-guess-btn').addEventListener('click',()=>{$('#r-guess-out').dataset.on='1';if(!R.reps.length)addReps(100);renderRGuess();});
+// 右欄：不同模擬天數的紀錄
+function renderRec(){
+  let h=`<thead><tr><th>模擬天數</th><th>平均等候</th><th>95% CI</th><th>15 分內</th><th>走掉</th><th>利潤</th></tr></thead><tbody>`;
+  for(const n of REP_N){const ok=R.done.has(n)&&R.cache.length>=n;h+=`<tr class="${n===R.n?'cur':''}"><td>${n.toLocaleString()} 天</td>`;
+    if(!ok){h+=`<td colspan="5" class="c-grey" style="text-align:center">尚未模擬</td></tr>`;continue;}
+    const reps=R.cache.slice(0,n),a=reps.map(r=>r.wt),[lo,hi]=ci95(a);
+    h+=`<td><b>${f1(mean(a))}</b></td><td>${n>1?`${f1(lo)}–${f1(hi)}`:'—'}</td><td>${pct(mean(reps.map(r=>r.ach)))}</td><td>${f1(mean(reps.map(r=>r.balk)))}</td><td>${Math.round(mean(reps.map(r=>r.profit))).toLocaleString()}</td></tr>`;}
+  $('#rec-table').innerHTML=h+'</tbody>';
+  $('#rec-note').innerHTML=`亂數種子 ${R.seed}。單位：分鐘、人／天、NT$／天。天數越多，區間越窄。`;
+}
+$$('[data-rep]').forEach(b=>b.addEventListener('click',()=>runRep(+b.dataset.rep)));
+$('#r-reset').addEventListener('click',()=>{R.job++;R.busy=false;R.cache=[];R.n=0;R.done=new Set();R.prev=null;renderRepeat();renderRec();});
+$('#seed-rnd').addEventListener('click',()=>{let v;do{v=1+Math.floor(Math.random()*99999);}while(v===R.seed);setSeed(v);});
+$('#seed-17').addEventListener('click',()=>setSeed(17));
+$('#seed-in').addEventListener('change',e=>setSeed(e.target.value));
+
+// 現況基準：固定以目前種子模擬 1,000 天（第 7 步與第 2 章共用）
+const BASE_N=1000;
+let BASE=null;
+function summarize(reps){
+  const m=k=>mean(reps.map(r=>r[k]));const w=reps.map(r=>r.wt);
+  const o={n:reps.length,ach:m('ach'),wt:m('wt'),p90:quant(w,.9),balk:m('balk'),N:m('N'),bad:m('bad'),rev:m('rev'),mat:m('mat'),labor:m('labor'),equip:m('equip'),fixed:COST.fixed,profit:m('profit'),balkRev:m('balkRev')};
+  o.gw=GW*o.bad;o.profitG=o.profit-o.gw;return o;
+}
+function ensureBase(){
+  if(BASE&&BASE.seed===R.seed)return BASE;
+  const reps=[];
+  for(let i=0;i<BASE_N;i++){const cs=simulate(S.env,S.plan,R.seed+i);const d=dayStats(cs,S.plan,S.thr);d.balkRev=cs.reduce((s,c)=>s+(c.balk?c.price:0),0);reps.push(d);}
+  BASE=summarize(reps);BASE.seed=R.seed;return BASE;
+}
+const srcTxt=()=>`亂數種子 ${R.seed}，模擬 ${BASE_N.toLocaleString()} 天`;
+function renderScore(){
+  const b=ensureBase();
+  const pl=(l,d,cls)=>`<tr class="${cls||''}"><td>${l}</td><td>${moneyS(d)}</td><td>${moneyS(d*26)}</td></tr>`;
+  const g=S.gwOn;
+  $('#scorecard').innerHTML=`
+  <div class="sc-head">現況成績單<span>（${srcTxt()}的平均；櫃檯 1 人、調理 2 人）</span></div>
+  <div class="sc-grid">
+    <div class="sc-col"><h4>顧客面</h4>
+      <div class="sc-big ${b.ach<0.9?'bad':'good'}"><span>${pct(b.ach)}</span><small>服務達成率（15 分內拿到飲料，目標 90%）</small></div>
+      <table class="sc-t"><tr><td>每天到店客人</td><td>${f1(b.N)} 位</td></tr><tr><td>平均總等候</td><td>${f1(b.wt)} 分</td></tr><tr><td>最糟 10% 的日子，平均等候超過</td><td>${f1(b.p90)} 分</td></tr><tr><td>看了就走</td><td>${f1(b.balk)} 位／天</td></tr><tr><td>不滿意（等超過 15 分＋走掉）</td><td>${f1(b.bad)} 位／天</td></tr></table>
+    </div>
+    <div class="sc-col"><h4>財務面（損益）</h4>
+      <table class="sc-t pl"><tr><th></th><th>一天</th><th>一個月（26 天）</th></tr>
+      ${pl('營收',b.rev)}${pl('材料成本（35%）',-b.mat)}${pl('人力（3 人 × 800）',-b.labor)}${pl('設備',-b.equip)}${pl('固定成本（店租、水電）',-b.fixed)}
+      ${pl('利潤',b.profit,'sum')}${g?pl('商譽損失（不滿意 × NT$20）',-b.gw,'gw'):''}${g?pl('利潤（含商譽）',b.profitG,'sum2'):''}</table>
+    </div>
+  </div>`;
+  $('#note1').innerHTML=`現況每天賺 ${money(b.profit)}，但只有 <b>${pct(b.ach)}</b> 的客人 15 分鐘內拿到飲料，每天約 ${f1(b.balk)} 位看了就走。人力好像夠，為什麼還這麼塞？下一章找瓶頸。`;
+  // 右欄：離目標還差多少
+  const need=b.N*(0.9-b.ach);
+  $('#gap-table').innerHTML=`<thead><tr><th>指標</th><th>現況</th><th>目標</th></tr></thead><tbody>
+    <tr><td>服務達成率</td><td><b class="c-coral">${pct(b.ach)}</b></td><td>≥ 90%</td></tr>
+    <tr><td>15 分內拿到飲料</td><td>${f1(b.ok_=b.N-b.bad)} 位</td><td>${f1(b.N*0.9)} 位</td></tr>
+    <tr><td>看了就走</td><td>${f1(b.balk)} 位</td><td>越少越好</td></tr></tbody>`;
+  $('#gap-note').innerHTML=need>0?`每天要讓約 <b>${f1(need)}</b> 位客人改成 15 分內拿到飲料，才達得到目標。走掉的客人每天帶走約 ${money(b.balkRev)} 營收，一個月約 ${money(b.balkRev*26)}。<br><span class="c-grey">（${srcTxt()}）</span>`:'已達成目標。';
+}
+$('#gw-on').addEventListener('change',e=>{S.gwOn=e.target.checked;renderScore();});
 
 // ================================================================
-// 3 來客間隔
+// 第 2 章：瓶頸診斷
 // ================================================================
-const E={mu:2.5,xs:[],us:[],hours:[],lastHour:[],view:'hist',rng:mulberry32(4242)};
-function eGen(k){
-  if(E.view==='pois'){for(let i=0;i<k&&E.hours.length<20000;i++){let t=0;const arr=[];for(;;){t+=-E.mu*Math.log(U(E.rng));if(t>60)break;arr.push(t);}E.hours.push(arr.length);E.lastHour=arr;}}
-  else{for(let i=0;i<k&&E.xs.length<20000;i++){const u=E.rng();E.us.push(u);E.xs.push(-E.mu*Math.log(1-u));}}
-  renderE();
+const B={tl:null};
+function renderCap(showRho){
+  const el=$('#b-cap'),vb=el.viewBox.baseVal,W=vb.width,H=vb.height,M={l:70,r:24,t:30,b:70};
+  const c=caps(S.plan),rates=hourRates(S.env),labels=['11:00–12:00','12:00–13:00','13:00–14:00'];
+  const ymax=Math.ceil(Math.max(...rates,c.c1,c.c2)*1.18/5)*5;
+  const A=axes({W,H,M,x0:0,x1:3,y0:0,y1:ymax,xl:'',yl:'每小時（位）',xstep:10});let g=A.g.replace(/<text[^>]*text-anchor="middle"[^>]*>[^<]*<\/text>/g,m=>m.includes('translate')?m:'');
+  const gw=(W-M.l-M.r)/3,bw=gw*0.22;
+  rates.forEach((r,i)=>{const x0=M.l+gw*i+gw*0.14;const bars=[[r,'#B8B0D9','來客'],[c.c1,COL.pri,'櫃檯'],[c.c2,COL.acc,'調理']];
+    bars.forEach(([v,col,lab],j)=>{const x=x0+j*(bw+6),y=A.ys(v);g+=`<rect x="${x}" y="${y}" width="${bw}" height="${H-M.b-y}" rx="4" fill="${col}" fill-opacity="${j===0?1:.85}"/>`;
+      g+=`<text x="${x+bw/2}" y="${y-8}" text-anchor="middle" font-size="20" font-weight="700" fill="${COL.ink}">${f1(v)}</text>`;
+      if(showRho&&j>0){const rho=r/v,stc=rhoState(rho);g+=`<text x="${x+bw/2}" y="${y-34}" text-anchor="middle" font-size="21" font-weight="900" fill="${stateCol[stc[0]]}">${Math.round(rho*100)}%</text>`;}});
+    g+=`<text x="${M.l+gw*i+gw/2}" y="${H-M.b+32}" text-anchor="middle" font-size="22" font-weight="700" fill="${COL.ink}">${labels[i]}${i===1?'（尖峰）':''}</text>`;});
+  if(showRho)g+=`<text x="${W-M.r}" y="${M.t+4}" text-anchor="end" font-size="18" fill="${COL.ink2}">長條上方的百分比＝利用率（來客 ÷ 產能）</text>`;
+  el.innerHTML=g;
+  $('#b-key1').innerHTML=`櫃檯 <b class="c-blue">${f1(c.c1)}</b>｜調理 <b class="c-coral">${f1(c.c2)}</b><span style="font-size:.6em;font-weight:500"> 位/時</span><br><span style="font-size:.6em;font-weight:500">尖峰來客 ${rates[1]} 位/時</span>`;
+  $('#b-capnote').innerHTML=`櫃檯：每位客人點餐、付款平均約 ${f2(ORD_STAFF)} 分鐘 → 1 人每小時約 ${f1(60/ORD_STAFF)} 位。調理：每單平均 ${f2(EN)} 杯 × 每杯平均 ${f2(CUP_T)} 分 ＝ ${f2(ORD_PREP)} 分鐘 → 1 人每小時約 ${f1(60/ORD_PREP)} 位，2 人約 ${f1(c.c2)} 位。`;
+  const rows=rates.map((r,i)=>`<tr><td>${labels[i]}</td><td>${Math.round(r/c.c1*100)}%</td><td><b>${Math.round(r/c.c2*100)}%</b></td></tr>`).join('');
+  $('#b-key2').innerHTML=`<table class="cmp"><thead><tr><th>時段</th><th>櫃檯</th><th>調理</th></tr></thead><tbody>${rows}</tbody></table><p style="margin:6px 0 0">尖峰時兩站都超過 100%；<b class="c-coral">調理站</b>利用率最高，是瓶頸。</p>`;
 }
-function eReset(){E.xs=[];E.us=[];E.hours=[];E.lastHour=[];E.rng=mulberry32(4242);}
-function eButtons(){
-  const unit=E.view==='pois'?['模擬 1 小時','模擬 10 小時','模擬 100 小時','模擬 1,000 小時']:['產生 1 個','產生 10 個','產生 100 個','產生 1,000 個'];
-  $('#e-btns').innerHTML=[1,10,100,1000].map((k,i)=>`<button class="btn ${i===0?'primary':''}" data-eg="${k}">${unit[i]}</button>`).join('')+`<button class="btn" id="e-clear">清除</button>`;
-  $$('[data-eg]').forEach(b=>b.onclick=()=>eGen(+b.dataset.eg));$('#e-clear').onclick=()=>{eReset();renderE();};
+function computeTimeline(){
+  const days=BASE_N,bins=18,bw=10;const wt=new Array(bins).fill(0),wn=new Array(bins).fill(0),inS=new Array(bins).fill(0),bk=new Array(bins).fill(0),bkRev=new Array(bins).fill(0);
+  for(let d=0;d<days;d++){const cs=simulate(S.env,S.plan,R.seed+d);
+    for(const c of cs){if(c.menuLost||c.pre)continue;const b=Math.min(bins-1,Math.floor(c.arrive/bw));if(c.balk){bk[b]++;bkRev[b]+=c.price;}else{wt[b]+=c.wt;wn[b]++;}}
+    for(let b=0;b<bins;b++){const t=b*bw+bw/2;let n=0;for(const c of cs)if(isLive(c)&&c.arrive<=t&&t<c.e2)n++;inS[b]+=n;}}
+  B.tl={seed:R.seed,bw,bins,days,wait:wt.map((v,i)=>wn[i]?v/wn[i]:0),inS:inS.map(v=>v/days),balk:bk.map(v=>v/days),balkRev:bkRev.map(v=>v/days)};
 }
-function poisPmf(k,l){return Math.exp(-l+k*Math.log(l)-lgamma(k+1));}
-function renderE(){
-  const mu=E.mu,lam=60/mu;$('#e-mu-o').textContent=`${mu.toFixed(1)} 分`;
-  $('#e-mu-note').textContent=`等於每小時平均 ${f1(lam)} 位；理論標準差也是 ${mu.toFixed(1)} 分鐘。`;
-  const el=$('#e-chart'),W=1120,H=560,M={l:76,r:24,t:20,b:56};
-  if(E.view==='pois'){
-    const h=E.hours,n=h.length;
-    $('#e-tiles').innerHTML=tile('已模擬',`${n.toLocaleString()} 小時`,'每小時各自獨立')+tile('每小時平均來客',n?f2(mean(h)):'—',`理論 λ = 60 ÷ μ = ${f2(lam)}`)+tile('樣本變異數',n>1?f2(sd(h)**2):'—',`卜瓦松分配：變異數 = λ = ${f2(lam)}`)+tile('最少／最多',n?`${Math.min(...h)} / ${Math.max(...h)}`:'—','位');
-    const kmax=Math.ceil(lam+4.2*Math.sqrt(lam)),cats=[];for(let k=0;k<=kmax;k++)cats.push(k);
-    const cnt=cats.map(k=>h.filter(v=>v===k).length),obs=cnt.map(c=>n?c/n:0),pm=cats.map(k=>poisPmf(k,lam));
-    const ymax=Math.max(...pm,...obs)*1.18;
-    const A=axes({W,H,M,x0:0,x1:1,y0:0,y1:ymax,noXTicks:true,xl:'一小時內來店的顧客數（位）',yl:'比例（機率）',yfmt:v=>v.toFixed(2)});let g=A.g;
-    const xs=i=>M.l+(i+0.5)/cats.length*(W-M.l-M.r),bw=(W-M.l-M.r)/cats.length*0.66,lstep=cats.length>30?5:cats.length>16?2:1;
-    cats.forEach((k,i)=>{const x=xs(i);if(n&&obs[i]>0)g+=`<rect x="${x-bw/2}" y="${A.ys(obs[i])}" width="${bw}" height="${H-M.b-A.ys(obs[i])}" rx="2" fill="${COL.acc}" fill-opacity=".55"/>`;
-      g+=`<line x1="${x-bw/2-2}" x2="${x+bw/2+2}" y1="${A.ys(pm[i])}" y2="${A.ys(pm[i])}" stroke="${COL.pri}" stroke-width="3.5" stroke-linecap="round"/>`;
-      if(k%lstep===0)g+=`<text x="${x}" y="${H-M.b+22}" text-anchor="middle" font-size="16" fill="${COL.muted}">${k}</text>`;});
-    g+=`<text x="${W-M.r}" y="${M.t+18}" text-anchor="end" font-size="17" font-weight="700" fill="${COL.pdeep}">紫色線＝卜瓦松分配理論機率（λ = ${f1(lam)}）</text><text x="${W-M.r}" y="${M.t+42}" text-anchor="end" font-size="17" font-weight="700" fill="${COL.deep}">桃紅色長條＝模擬結果</text>`;
-    if(!n)g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="18" fill="${COL.muted}">按左側按鈕模擬幾個小時</text>`;
-    el.innerHTML=g;
-  }else{
-    const x=E.xs,n=x.length,m=mean(x);const short=n?x.filter(v=>v<mu).length/n:0;
-    $('#e-tiles').innerHTML=tile('已產生',`${n.toLocaleString()} 個`,'到達間隔')+tile('樣本平均',n?f2(m):'—',`分；理論 μ = ${mu.toFixed(2)}`)+tile('樣本標準差',n>1?f2(sd(x)):'—',`分；理論也是 ${mu.toFixed(2)}`)+tile('比平均短的比例',n?pct(short):'—','理論 63.2%');
-    const xmax=5*mu;
-    if(E.view==='hist'){
-      const bw=mu/3,nb=15,c=new Array(nb).fill(0);for(const v of x){c[Math.min(nb-1,Math.floor(v/bw))]++;}
-      const dens=c.map(k=>n?k/(n*bw):0);const ymax=Math.max(1/mu,...dens)*1.18;
-      const A=axes({W,H,M,x0:0,x1:xmax,y0:0,y1:ymax,xl:'到達間隔 x（分鐘）',yl:'機率密度',yfmt:v=>v.toFixed(2)});let g=A.g;
-      // 比平均短的區域
-      let d=`M${A.xs(0)} ${A.ys(0)}`;for(let i=0;i<=60;i++){const v=mu*i/60;d+=`L${A.xs(v).toFixed(1)} ${A.ys(Math.exp(-v/mu)/mu).toFixed(1)}`;}d+=`L${A.xs(mu)} ${A.ys(0)}Z`;
-      g+=`<path d="${d}" fill="${COL.pri}" fill-opacity=".10"/>`;
-      c.forEach((k,i)=>{if(!k)return;const x0=A.xs(i*bw)+1,w=A.xs((i+1)*bw)-A.xs(i*bw)-2;g+=`<rect x="${x0}" y="${A.ys(dens[i])}" width="${w}" height="${H-M.b-A.ys(dens[i])}" rx="2" fill="${COL.acc}" fill-opacity=".55"/>`;});
-      let pd='';for(let i=0;i<=200;i++){const v=xmax*i/200;pd+=(i?'L':'M')+A.xs(v).toFixed(1)+' '+A.ys(Math.exp(-v/mu)/mu).toFixed(1);}
-      g+=`<path d="${pd}" fill="none" stroke="${COL.pri}" stroke-width="4"/>`;
-      g+=`<line x1="${A.xs(mu)}" x2="${A.xs(mu)}" y1="${M.t}" y2="${H-M.b}" stroke="${COL.ink}" stroke-width="2" stroke-dasharray="7 5"/>`;
-      g+=`<text x="${A.xs(mu)+10}" y="${M.t+22}" font-size="18" font-weight="700" fill="${COL.ink}">平均 μ = ${mu.toFixed(1)} 分</text>`;
-      g+=`<text x="${A.xs(mu*0.5)}" y="${A.ys(0.25/mu)}" text-anchor="middle" font-size="18" font-weight="700" fill="${COL.pdeep}">63.2% 的間隔</text><text x="${A.xs(mu*0.5)}" y="${A.ys(0.25/mu)+22}" text-anchor="middle" font-size="16" fill="${COL.pdeep}">比平均短</text>`;
-      g+=`<text x="${W-M.r}" y="${M.t+22}" text-anchor="end" font-size="17" font-weight="700" fill="${COL.pdeep}">紫色曲線＝理論 f(x) = (1/μ)e^(−x/μ)</text><text x="${W-M.r}" y="${M.t+46}" text-anchor="end" font-size="17" font-weight="700" fill="${COL.deep}">桃紅色長條＝模擬產生的間隔</text>`;
-      if(n&&x.some(v=>v>=xmax))g+=`<text x="${W-M.r}" y="${H-M.b-10}" text-anchor="end" font-size="15" fill="${COL.muted}">超過 ${xmax} 分鐘的併入最後一格</text>`;
-      el.innerHTML=g;
-    }else{ // inv
-      const A=axes({W,H,M,x0:0,x1:xmax,y0:0,y1:1,xl:'到達間隔 x（分鐘）',yl:'累積機率 F(x) ＝ 亂數 U',yfmt:v=>v.toFixed(1)});let g=A.g;
-      let pd='';for(let i=0;i<=200;i++){const v=xmax*i/200;pd+=(i?'L':'M')+A.xs(v).toFixed(1)+' '+A.ys(1-Math.exp(-v/mu)).toFixed(1);}
-      g+=`<path d="${pd}" fill="none" stroke="${COL.pri}" stroke-width="4"/>`;
-      g+=`<text x="${A.xs(xmax*0.62)}" y="${A.ys(1-Math.exp(-xmax*0.62/mu))+34}" font-size="18" font-weight="700" fill="${COL.pdeep}">F(x) = 1 − e^(−x/μ)</text>`;
-      const k0=Math.max(0,n-40);
-      for(let i=k0;i<n-1;i++){g+=`<circle cx="${M.l}" cy="${A.ys(E.us[i])}" r="5" fill="${COL.acc}" fill-opacity=".45"/><circle cx="${A.xs(Math.min(xmax,x[i]))}" cy="${H-M.b}" r="5" fill="${COL.pri}" fill-opacity=".45"/>`;}
-      if(n){const u=E.us[n-1],xv=x[n-1],xc=Math.min(xmax,xv);
-        g+=`<line x1="${M.l}" x2="${A.xs(xc)}" y1="${A.ys(u)}" y2="${A.ys(u)}" stroke="${COL.acc}" stroke-width="3" stroke-dasharray="8 5"/>`;
-        if(xv<=xmax)g+=`<line x1="${A.xs(xc)}" x2="${A.xs(xc)}" y1="${A.ys(u)}" y2="${H-M.b}" stroke="${COL.pri}" stroke-width="3" stroke-dasharray="8 5"/>`;
-        g+=`<circle cx="${M.l}" cy="${A.ys(u)}" r="9" fill="${COL.acc}" stroke="#fff" stroke-width="2"/><circle cx="${A.xs(xc)}" cy="${H-M.b}" r="9" fill="${COL.pri}" stroke="#fff" stroke-width="2"/>`;
-        g+=`<text x="${M.l+14}" y="${A.ys(u)-12}" font-size="19" font-weight="700" fill="${COL.deep}">① 亂數 U = ${u.toFixed(3)}</text>`;
-        g+=`<text x="${Math.min(W-M.r-4,A.xs(xc)+12)}" y="${H-M.b-14}" text-anchor="${xv>xmax*0.7?'end':'start'}" font-size="19" font-weight="700" fill="${COL.pdeep}">② 間隔 x = −${mu.toFixed(1)} × ln(1 − ${u.toFixed(3)}) = ${f2(xv)} 分${xv>xmax?' →':''}</text>`;}
-      else g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="18" fill="${COL.muted}">按「產生 1 個」看亂數怎麼變成間隔</text>`;
-      g+=`<text x="${W-M.r}" y="${H-M.b-60}" text-anchor="end" font-size="16" fill="${COL.ink2}">U 在 0～1 之間平均分布，但轉換後的 x 多半落在左邊</text>`;
-      el.innerHTML=g;
-    }
-  }
-  // 時間軸
-  const sv=$('#e-strip'),SW=1120,SH=128,sl=30,sr=24,sx=v=>sl+v/60*(SW-sl-sr);
-  let arr=[];if(E.view==='pois')arr=E.lastHour;else{let t=0;for(const v of E.xs){t+=v;if(t>60)break;arr.push(t);}}
-  let g=`<line x1="${sl}" x2="${SW-sr}" y1="74" y2="74" stroke="${COL.axis}" stroke-width="2"/>`;
-  for(let m=0;m<=60;m+=10)g+=`<line x1="${sx(m)}" x2="${sx(m)}" y1="68" y2="80" stroke="${COL.axis}"/><text x="${sx(m)}" y="104" text-anchor="middle" font-size="16" fill="${COL.muted}">${m===0?'17:00':m===60?'18:00':`${m} 分`}</text>`;
-  arr.forEach(t=>{g+=`<circle cx="${sx(t)}" cy="56" r="9" fill="#DDF3E7" stroke="${COL.good}" stroke-width="2.2"/><circle cx="${sx(t)-3}" cy="54" r="1.4" fill="${COL.ink}"/><circle cx="${sx(t)+3}" cy="54" r="1.4" fill="${COL.ink}"/><line x1="${sx(t)}" x2="${sx(t)}" y1="66" y2="74" stroke="${COL.good}" stroke-width="1.5"/>`;});
-  g+=`<text x="${sl}" y="24" font-size="17" font-weight="700" fill="${COL.ink}">${E.view==='pois'?'最後模擬的那一小時':'前 60 分鐘'}的到達時刻：共 ${arr.length} 位${arr.length?'　（有時擠在一起，有時很久都沒人）':''}</text>`;
-  sv.innerHTML=g;
+const tlab=m=>{const h=11+Math.floor(m/60),mm=m%60;return `${h}:${pad(mm)}`;};
+function renderTimeline(){
+  if(!B.tl||B.tl.seed!==R.seed)computeTimeline();$('#b-time-h').textContent=`一天之中，什麼時候最塞？（${srcTxt()}的平均，每 10 分鐘一格）`;const T=B.tl;
+  const pW=T.wait.map((v,i)=>[i*T.bw+T.bw/2,v]),pS=T.inS.map((v,i)=>[i*T.bw+T.bw/2,v]);
+  const ymax=Math.ceil(Math.max(...T.wait,...T.inS)*1.15/5)*5;
+  lineChart($('#b-time'),{series:[{pts:pW,color:COL.acc,dots:true,noEnd:true},{pts:pS,color:COL.pri,dots:true,noEnd:true}],x0:0,x1:180,y0:0,y1:ymax,xLabel:'到店時間',yLabel:'分鐘／人',xfmt:v=>tlab(v),xstep:30,
+    vlines:[{x:60,color:COL.muted,label:'尖峰開始'},{x:120,color:COL.muted,label:'尖峰結束'}],M:{l:66,r:24,t:16,b:56}});
+  const iMax=T.wait.indexOf(Math.max(...T.wait));
+  $('#b-key3').innerHTML=`最塞：<b class="c-coral">${tlab(iMax*T.bw)}–${tlab((iMax+1)*T.bw)}</b> 到店<br><span style="font-size:.65em;font-weight:500">平均要等 ${f1(T.wait[iMax])} 分鐘；11 點剛開店時只要 ${f1(T.wait[0])} 分鐘</span>`;
 }
-$('#e-mu').addEventListener('input',e=>{E.mu=+e.target.value;eReset();eGen(E.view==='pois'?100:200);});
-$$('[data-v4]').forEach(b=>b.addEventListener('click',()=>{E.view=b.dataset.v4;$$('[data-v4]').forEach(x=>x.classList.toggle('on',x===b));eButtons();
-  if(E.view==='pois'&&!E.hours.length)eGen(100);else if(E.view==='inv'&&!E.xs.length)eGen(1);else renderE();}));
+function renderBalkChart(){
+  if(!B.tl||B.tl.seed!==R.seed)computeTimeline();$('#b-balk-h').textContent=`看了就走的客人：什麼時候走掉？（${srcTxt()}的平均）`;const T=B.tl;
+  const el=$('#b-balk'),vb=el.viewBox.baseVal,W=vb.width,H=vb.height,M={l:70,r:24,t:30,b:60};
+  const ymax=Math.max(1,Math.ceil(Math.max(...T.balk)*1.25*2)/2);
+  const A=axes({W,H,M,x0:0,x1:180,y0:0,y1:ymax,xl:'到店時間',yl:'每天平均離開人數',xfmt:v=>tlab(v),xstep:30});let g=A.g;
+  T.balk.forEach((v,i)=>{if(v<0.005)return;const x=A.xs(i*T.bw)+3,w=A.xs((i+1)*T.bw)-A.xs(i*T.bw)-6,y=A.ys(v);g+=`<rect x="${x}" y="${y}" width="${w}" height="${H-M.b-y}" rx="3" fill="${COL.bad}" fill-opacity=".8"/>`;
+    if(v>=0.1)g+=`<text x="${x+w/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="700" fill="${COL.ink}">${f1(v)}</text>`;});
+  el.innerHTML=g;
+  const tot=T.balk.reduce((a,b)=>a+b,0),rev=T.balkRev.reduce((a,b)=>a+b,0),peak=T.balk.slice(6,12).reduce((a,b)=>a+b,0);
+  $('#b-key4').innerHTML=`每天約 <b class="c-coral">${f1(tot)}</b> 位走掉，少賺 ${money(rev)}<br><span style="font-size:.65em;font-weight:500">其中 ${pct(peak/tot)} 發生在 12–13 點；一個月約少 ${money(rev*26)} 營收</span>`;
+}
+function renderB(){
+  const c=caps(S.plan),rates=hourRates(S.env);
+  const b0=ensureBase();$('#b-src').textContent=`現況數字：${srcTxt()}的平均（與第 1 章第 7 步相同）；產能與利用率由平均服務時間直接計算，不需模擬。`;
+  $('#b-tiles').innerHTML=tile('現況：15 分內取餐',pct(b0.ach),`種子 ${R.seed}・${BASE_N.toLocaleString()} 天`)+tile('現況：每天利潤',Math.round(b0.profit).toLocaleString(),'NT$（未計商譽）')+tile('櫃檯產能',f1(c.c1),'位/時（1 人）')+tile('調理產能',f1(c.c2),'位/時（2 人）')+tile('尖峰來客',rates[1],'位/時');
+}
+
 
 // ================================================================
-// 5 服務時間的分配
+// 共用：方案評估（共同隨機數：第 k 天一律用亂數種子 R.seed + k）
 // ================================================================
-const P5={a:1.8,b:2.8,type:'uniform',bars:null,samples:[],orders:[]};
-function dens(type,a,b,x){const m=(a+b)/2;switch(type){
-  case 'uniform':return x>=a&&x<=b?1/(b-a):0;
-  case 'triangular':if(x<a||x>b)return 0;return x<m?4*(x-a)/((b-a)**2):4*(b-x)/((b-a)**2);
-  case 'normal':{if(x<0.1)return 0;const s=(b-a)/4;return Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));}
-  default:return x<0?0:Math.exp(-x/m)/m;}}
-function sdOf(type,a,b){const m=(a+b)/2;return type==='uniform'?(b-a)/Math.sqrt(12):type==='triangular'?(b-a)/Math.sqrt(24):type==='normal'?(b-a)/4:m;}
-function orderMom(type,a,b,P){const {EN,VN}=cupMom(P||CUPS),mx=(a+b)/2,sx=sdOf(type,a,b);return{EN,VN,mx,sx,mean:EN*mx,var1:EN*sx*sx,var2:VN*mx*mx,sd:Math.sqrt(EN*sx*sx+VN*mx*mx)};}
-function p5Samples(){const r=mulberry32(555),rc=mulberry32(556);P5.samples=[];P5.orders=[];
-  for(let i=0;i<1000;i++)P5.samples.push(draw(P5.type,P5.a,P5.b,U(r)));
-  for(let i=0;i<2000;i++){const k=drawCups(CUPS,U(rc));let t=0;for(let j=0;j<k;j++)t+=draw(P5.type,P5.a,P5.b,U(r));P5.orders.push(t);}}
-function renderCups(){
-  const el=$('#k-cups'),W=550,H=250,M={l:60,r:14,t:16,b:44};const ymax=0.5;
-  const A=axes({W,H,M,x0:0,x1:1,y0:0,y1:ymax,noXTicks:true,yl:'機率',yfmt:v=>`${Math.round(v*100)}%`,ystep:0.1});let g=A.g;
-  const cw=(W-M.l-M.r)/4,bw=cw*0.55;
-  CUPS.forEach((q,i)=>{const x=M.l+cw*(i+0.5);g+=`<rect x="${x-bw/2}" y="${A.ys(q)}" width="${bw}" height="${H-M.b-A.ys(q)}" rx="5" fill="${COL.acc}" fill-opacity=".8"/>`;
-    g+=`<text x="${x}" y="${A.ys(q)-8}" text-anchor="middle" font-size="18" font-weight="700" fill="${COL.deep}">${Math.round(q*100)}%</text><text x="${x}" y="${H-M.b+24}" text-anchor="middle" font-size="18" font-weight="700" fill="${COL.ink}">${i+1} 杯</text>`;});
-  g+=`<text x="${W-M.r}" y="${M.t+14}" text-anchor="end" font-size="16" fill="${COL.ink2}">平均 ${f2(cupMom(CUPS).EN)} 杯</text>`;
+const EV=new Map();
+function evalP(env,plan,days){
+  const key=JSON.stringify([env,plan,days,R.seed,S.thr]);if(EV.has(key))return EV.get(key);
+  const reps=[];
+  for(let i=0;i<days;i++){const cs=simulate(env,plan,R.seed+i);const d=dayStats(cs,plan,S.thr);d.balkRev=cs.reduce((s,c)=>s+(c.balk?c.price:0),0);reps.push(d);}
+  const o=summarize(reps);o.reps=reps;EV.set(key,o);return o;
+}
+function later(fn){setTimeout(fn,15);}
+const sgn=(x,d=1)=>(x>0?'+':x<0?'−':'±')+Math.abs(x).toFixed(d);
+const sgnMoney=x=>(x>0?'+':x<0?'−':'±')+'NT$'+Math.abs(Math.round(x)).toLocaleString();
+const pp=x=>sgn(x*100,1)+' 個百分點';
+function planTxt(p){const o=[`櫃檯 ${p.c1}`,`調理 ${p.c2}`];if(p.kiosk)o.push(`點餐機 ${p.kiosk}`);if(p.sop)o.push('SOP');if(p.sealer)o.push('封口機');if(p.pre)o.push('大單預約');if(p.simplify)o.push('菜單簡化');return o.join('・');}
+// 散布圖（方案地圖）
+function scatterChart(el,o){
+  const vb=el.viewBox.baseVal,W=vb.width,H=vb.height,M=o.M||{l:96,r:30,t:24,b:60};
+  const A=axes({W,H,M,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,xl:o.xLabel,yl:o.yLabel,xfmt:o.xfmt,yfmt:o.yfmt,xstep:o.xstep,ystep:o.ystep});let g=A.g;
+  (o.vlines||[]).forEach(v=>{const x=A.xs(v.x);g+=`<line x1="${x}" x2="${x}" y1="${M.t}" y2="${H-M.b}" stroke="${v.color}" stroke-width="2.5" stroke-dasharray="8 6"/>`;if(v.label)g+=`<text x="${x+8}" y="${M.t+20}" font-size="18" font-weight="700" fill="${v.tcolor||v.color}">${esc(v.label)}</text>`;});
+  (o.hlines||[]).forEach(v=>{const y=A.ys(v.y);g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}" stroke="${v.color}" stroke-width="2" stroke-dasharray="8 6"/>`;if(v.label)g+=`<text x="${W-M.r-6}" y="${y-8}" text-anchor="end" font-size="17" font-weight="700" fill="${v.tcolor||v.color}">${esc(v.label)}</text>`;});
+  // 標籤防重疊：估計文字寬度，依序找不重疊的位置（右、左、上下錯開）
+  const pts=o.pts.map(p=>({...p,px:A.xs(p.x),py:A.ys(p.y)}));
+  const tw=(s,fs)=>{let w=0;for(const ch of s)w+=/[\u0000-\u00ff]/.test(ch)?fs*0.56:fs*1.0;return w;};
+  const boxes=pts.map(p=>({x0:p.px-12,x1:p.px+12,y0:p.py-12,y1:p.py+12}));
+  const hit=b=>boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
+  const labs=[];
+  for(const p of pts.filter(p=>p.label).sort((a,b)=>a.py-b.py)){
+    const fs=p.fs||18,w=tw(p.label,fs);let best=null;
+    const prefRight=p.px+16+w<W-M.r;
+    for(const dy of [0,-24,24,-48,48,-72,72,96,-96]){for(const right of (prefRight?[true,false]:[false,true])){
+      const x=right?p.px+16:p.px-16-w,y=p.py+dy;if(x<M.l+4||x+w>W-4||y-fs<M.t-10||y>H-M.b)continue;
+      const b={x0:x-2,x1:x+w+2,y0:y-fs+2,y1:y+6};if(!hit(b)){best={x,y,b,right};break;}}
+      if(best)break;}
+    if(!best){const x=prefRight?p.px+16:p.px-16-w;best={x,y:p.py+5,b:{x0:x,x1:x+w,y0:p.py-fs,y1:p.py+6}};}
+    boxes.push(best.b);labs.push({p,...best});}
+  for(const p of pts){const r=p.r||10;g+=`<circle cx="${p.px}" cy="${p.py}" r="${r}" fill="${p.color}" stroke="${p.stroke||'#fff'}" stroke-width="${p.sw||3}" ${p.op?`fill-opacity="${p.op}"`:''}/>`;}
+  for(const l of labs){const p=l.p,fs=p.fs||18;
+    if(Math.abs(l.y-5-p.py)>14)g+=`<line x1="${p.px}" y1="${p.py}" x2="${l.x<p.px?l.x+tw(p.label,fs):l.x}" y2="${l.y-6}" stroke="${COL.axis}" stroke-width="1.5"/>`;
+    g+=`<text x="${l.x}" y="${l.y}" font-size="${fs}" font-weight="700" fill="${p.tcolor||COL.ink}" stroke="#fff" stroke-width="5" paint-order="stroke">${esc(p.label)}</text>`;}
   el.innerHTML=g;
 }
-function renderOrder(){
-  const el=$('#k-order'),W=550,H=262,M={l:60,r:14,t:16,b:58},o=orderMom(P5.type,P5.a,P5.b);
-  const xs=P5.orders,xmax=Math.max(4*P5.b+0.5,quant(xs,.99)),bw=niceStep(xmax,24),nb=Math.ceil(xmax/bw),c=new Array(nb).fill(0);
-  for(const v of xs){const i=Math.floor(v/bw);c[Math.min(nb-1,i)]++;}
-  const dn=c.map(k=>k/(xs.length*bw)),ymax=Math.max(...dn)*1.18;
-  const A=axes({W,H,M,x0:0,x1:nb*bw,y0:0,y1:ymax,xl:'每單調理時間（分）',yfmt:v=>v.toFixed(2)});let g=A.g;
-  c.forEach((k,i)=>{if(!k)return;g+=`<rect x="${A.xs(i*bw)+1}" y="${A.ys(dn[i])}" width="${A.xs(bw)-A.xs(0)-2}" height="${H-M.b-A.ys(dn[i])}" fill="${COL.pri}" fill-opacity=".75"/>`;});
-  g+=`<line x1="${A.xs(o.mean)}" x2="${A.xs(o.mean)}" y1="${M.t}" y2="${H-M.b}" stroke="${COL.ink}" stroke-width="2" stroke-dasharray="6 4"/>`;
-  g+=`<text x="${W-M.r}" y="${M.t+14}" text-anchor="end" font-size="16" font-weight="700" fill="${COL.ink}">平均 ${f2(o.mean)} 分</text><text x="${W-M.r}" y="${M.t+36}" text-anchor="end" font-size="16" fill="${COL.ink2}">標準差 ${f2(o.sd)} 分</text>`;
+function barsChart(el,o){
+  const vb=el.viewBox.baseVal,W=vb.width,H=vb.height,M=o.M||{l:70,r:20,t:34,b:70};
+  const n=o.bars.length,ymax=o.y1||Math.max(...o.bars.map(b=>b.v))*1.2;
+  const A=axes({W,H,M,x0:0,x1:n,y0:0,y1:ymax,yl:o.yLabel,noXTicks:true});let g=A.g;
+  const gw=(W-M.l-M.r)/n,bw=Math.min(gw*0.62,150);
+  o.bars.forEach((b,i)=>{const x=M.l+gw*i+(gw-bw)/2,y=A.ys(b.v);
+    if(b.sel)g+=`<rect x="${M.l+gw*i+4}" y="${M.t}" width="${gw-8}" height="${H-M.b-M.t}" rx="8" fill="${COL.hi}" fill-opacity=".35"/>`;
+    g+=`<rect x="${x}" y="${y}" width="${bw}" height="${H-M.b-y}" rx="5" fill="${b.color}" fill-opacity="${b.dim?.3:.9}"/>`;
+    g+=`<text x="${x+bw/2}" y="${y-10}" text-anchor="middle" font-size="${o.vfs||21}" font-weight="900" fill="${COL.ink}">${b.vt}</text>`;
+    const lines=String(b.label).split('\n');lines.forEach((t,k)=>{g+=`<text x="${M.l+gw*i+gw/2}" y="${H-M.b+26+k*22}" text-anchor="middle" font-size="${o.lfs||19}" font-weight="${b.sel?900:500}" fill="${COL.ink}">${esc(t)}</text>`;});});
   el.innerHTML=g;
 }
-function renderD(){
-  const {a,b,type}=P5,m=(a+b)/2,o=orderMom(type,a,b);
-  $('#d-a-o').textContent=a.toFixed(2)+' 分';$('#d-b-o').textContent=b.toFixed(2)+' 分';
-  $('#d-summary').innerHTML=`每杯：平均 ${f2(m)} 分，標準差 ${f2(o.sx)} 分<br>每單：平均 <span class="c-blue">${f2(o.mean)}</span> 分，標準差 <span class="c-coral">${f2(o.sd)}</span> 分，變異係數 ${f2(o.sd/o.mean)}`;
-  const tot=o.var1+o.var2;
-  $('#k-var').innerHTML=`目前：Var(T) = ${f1(o.EN)} × ${f2(o.sx)}² + ${f2(o.VN)} × ${f2(m)}² = ${f2(o.var1)} + ${f2(o.var2)} = ${f2(tot)}<br>每杯快慢占 <span class="c-blue">${Math.round(o.var1/tot*100)}%</span>，杯數不同占 <span class="c-coral">${Math.round(o.var2/tot*100)}%</span>`;
-  $$('#d-cards .lc').forEach(c=>c.classList.toggle('on',c.dataset.dt===type));
-  $('#d-title').textContent=`③ 每杯調理時間的四種分配：平均都是 ${f2(m)} 分`;
-  const el=$('#d-chart'),W=1120,H=300,M={l:76,r:24,t:16,b:52};
-  const xmax=Math.max(b+0.6,3*m);const ymax=Math.max(1/(b-a)*2,1/m,1/((b-a)/4*Math.sqrt(2*Math.PI)))*1.15;
-  const A=axes({W,H,M,x0:0,x1:xmax,y0:0,y1:ymax,xl:'每杯調理時間（分鐘）',yl:'機率密度',yfmt:v=>v.toFixed(1)});let g=A.g;
-  const bw=niceStep(xmax,40),nb=Math.ceil(xmax/bw),c=new Array(nb).fill(0);for(const v of P5.samples){const i=Math.floor(v/bw);if(i<nb)c[i]++;}
-  c.forEach((k,i)=>{if(!k)return;const h=k/(1000*bw);g+=`<rect x="${A.xs(i*bw)+1}" y="${A.ys(Math.min(h,ymax))}" width="${A.xs(bw)-A.xs(0)-2}" height="${H-M.b-A.ys(Math.min(h,ymax))}" fill="${COL.acc}" fill-opacity=".22"/>`;});
-  const path=t=>{let d='',pts=[];const N=400;for(let i=0;i<=N;i++){const x=xmax*i/N;pts.push([x,dens(t,a,b,x)]);}
-    if(t==='uniform')pts=[[0,0],[a,0],[a,1/(b-a)],[b,1/(b-a)],[b,0],[xmax,0]];else if(t==='triangular')pts=[[0,0],[a,0],[m,2/(b-a)],[b,0],[xmax,0]];
-    pts.forEach((p,i)=>d+=(i?'L':'M')+A.xs(p[0]).toFixed(1)+' '+A.ys(Math.min(p[1],ymax)).toFixed(1));return d;};
-  for(const t of Object.keys(DIST).filter(t=>t!==type))g+=`<path d="${path(t)}" fill="none" stroke="${COL.axis}" stroke-width="2.5"/>`;
-  g+=`<path d="${path(type)}" fill="none" stroke="${COL.pri}" stroke-width="5" stroke-linejoin="round"/>`;
-  const sN=(b-a)/4;
-  const labs={uniform:[a+(b-a)*0.12,1/(b-a),'均勻','start'],triangular:[m+(b-a)*0.06,2/(b-a)*0.97,'三角','start'],normal:[m+sN*1.15,dens('normal',a,b,m+sN*1.15),'常態','start'],exponential:[Math.min(xmax*0.9,m*2),Math.exp(-2)/m,'指數','start']};
-  for(const [t,[lx,ly,txt]] of Object.entries(labs)){const on=t===type;g+=`<text x="${A.xs(lx)+6}" y="${A.ys(Math.min(ly,ymax))-10}" font-size="${on?20:17}" font-weight="700" fill="${on?COL.pdeep:COL.muted}">${txt}</text>`;}
-  g+=`<line x1="${A.xs(m)}" x2="${A.xs(m)}" y1="${M.t}" y2="${H-M.b}" stroke="${COL.ink}" stroke-width="2" stroke-dasharray="7 5"/><text x="${A.xs(m)-8}" y="${H-M.b-12}" text-anchor="end" font-size="17" font-weight="700" fill="${COL.ink}">共同平均 ${f2(m)} 分</text>`;
-  g+=`<text x="${W-M.r}" y="${M.t+16}" text-anchor="end" font-size="16" fill="${COL.deep}" font-weight="700">淡桃紅長條＝${DIST[type]}的 1,000 個模擬樣本</text>`;
+
+// ================================================================
+// 第 3 章：需求與服務（實驗：每小時 18 位）
+// ================================================================
+const E3={arrival:'random',rate:18,prepDist:'uniform'};
+const CUP_EVEN=[0,0.65,0.35,0,0,0];
+const C3={arr:'fixed',dist:'uniform',cup:'mixed'};
+const D3=300;
+function env3(o){const e={...E3,...o};if(o.cup==='even')e.cupP=CUP_EVEN;delete e.cup;return e;}
+function ev3(o){return evalP(env3(o),PLAN0,D3);}
+const srcN=n=>`亂數種子 ${R.seed}，模擬 ${n} 天`;const src3=()=>srcN(D3);
+function renderC3Tiles(o,lab,hide){
+  const r=ev3(o);const cap2=caps(PLAN0).c2,cap1=caps(PLAN0).c1;
+  $('#c3-tiles').innerHTML=tile('實驗設定','每小時 18 位','約 54 位／3 小時')+tile('調理利用率',Math.round(18/cap2*100)+'%','櫃檯 '+Math.round(18/cap1*100)+'%')+tile('目前比較',lab,'其他維持不變')+(hide?tile('平均總等候','?','先猜一猜')+tile('15 分內取餐','?','服務達成率'):tile('平均總等候',f1(r.wt),`分；種子 ${R.seed}・${D3} 天`)+tile('15 分內取餐',pct(r.ach),'服務達成率'));
+}
+function oneDayArr(arr){return arrivals({...E3,arrival:arr},mulberry32(seedFor(R.seed,1)));}
+function renderStrip(arr){
+  const el=$('#c3-strip'),W=1120,H=210,M={l:30,r:30,t:24,b:50};const xs=t=>M.l+t/180*(W-M.l-M.r);
+  const a=oneDayArr(arr);let g='';
+  g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${H-M.b}" y2="${H-M.b}" stroke="${COL.axis}" stroke-width="2"/>`;
+  for(let m=0;m<=180;m+=30){g+=`<line x1="${xs(m)}" x2="${xs(m)}" y1="${H-M.b}" y2="${H-M.b+6}" stroke="${COL.axis}"/><text x="${xs(m)}" y="${H-M.b+28}" text-anchor="middle" font-size="17" fill="${COL.muted}">${tlab(m)}</text>`;}
+  let prev=-9,stack=0,maxGap=0,lastT=0;
+  for(const t of a){stack=(t-prev<0.2)?stack+1:0;prev=t;g+=`<circle cx="${xs(t)}" cy="${H-M.b-16-stack*20}" r="8" fill="${COL.pri}" fill-opacity=".85"/>`;if(stack===0){maxGap=Math.max(maxGap,t-lastT);lastT=t;}}
   el.innerHTML=g;
-  renderCups();renderOrder();renderBars();
+  $('#c3-strip-h').textContent=`一天裡，客人什麼時候到？（${ARRS[arr]}：這一天 ${a.length} 位，最長的空檔 ${f1(maxGap)} 分鐘）`;
+  // 每 10 分鐘人數
+  const bins=new Array(18).fill(0);for(const t of a)bins[Math.min(17,Math.floor(t/10))]++;
+  const el2=$('#c3-bins'),vb=el2.viewBox.baseVal,W2=vb.width,H2=vb.height,M2={l:66,r:24,t:20,b:56};
+  const ymax=Math.max(8,Math.max(...bins)+2);
+  const A=axes({W:W2,H:H2,M:M2,x0:0,x1:180,y0:0,y1:ymax,xl:'到店時間',yl:'人數',xfmt:v=>tlab(v),xstep:30,ystep:2});let h=A.g;
+  bins.forEach((v,i)=>{if(!v)return;const x=A.xs(i*10)+3,w=A.xs(10)-A.xs(0)-6,y=A.ys(v);h+=`<rect x="${x}" y="${y}" width="${w}" height="${H2-M2.b-y}" rx="3" fill="${COL.pri}" fill-opacity=".8"/><text x="${x+w/2}" y="${y-7}" text-anchor="middle" font-size="17" font-weight="700" fill="${COL.ink}">${v}</text>`;});
+  const exp=arr==='peak'?[[0,60,2.25],[60,120,4.5],[120,180,2.25]]:[[0,180,3]];
+  for(const [x0,x1,v] of exp)h+=`<line x1="${A.xs(x0)}" x2="${A.xs(x1)}" y1="${A.ys(v)}" y2="${A.ys(v)}" stroke="${COL.ink2}" stroke-width="3" stroke-dasharray="8 6"/>`;
+  el2.innerHTML=h;
 }
-function baseline1(){const mo=cupMom(CUPS).EN*(P5.a+P5.b)/2;return{...DEFAULT,cupP:[1],d2min:+Math.max(0.1,mo-1.25).toFixed(2),d2max:+(mo+1.25).toFixed(2),d2type:'uniform'};}
-function computeBars(){
-  const out={};for(const t of Object.keys(DIST)){const p={...DEFAULT,d2min:P5.a,d2max:P5.b,d2type:t};const rs=runReps(p,300,7000,10,100);out[t]={wt:mean(rs.map(r=>r.wt)),over:mean(rs.map(r=>r.over))};}
-  const rs=runReps(baseline1(),300,7000,10,100);out.one={wt:mean(rs.map(r=>r.wt)),over:mean(rs.map(r=>r.over))};
-  P5.bars=out;renderBars();
+function renderC3s2(){
+  renderStrip(C3.arr);renderC3Tiles({arrival:C3.arr},ARRS[C3.arr]);
+  $$('#c3-arr button').forEach(b=>b.classList.toggle('on',b.dataset.arr===C3.arr));
+  const r=ev3({arrival:C3.arr});
+  $('#c3-k2').innerHTML=`${ARRS[C3.arr]}：平均等 <b class="c-coral">${f1(r.wt)}</b> 分<br><span style="font-size:.65em;font-weight:500">15 分內取餐 ${pct(r.ach)}（${src3()}）</span>`;
+  let h=`<thead><tr><th>來客型態</th><th>平均等候</th><th>15 分內</th><th>走掉</th></tr></thead><tbody>`;
+  for(const k of ['fixed','random','group','peak']){const x=ev3({arrival:k});h+=`<tr class="${k===C3.arr?'cur':''}"><td>${ARRS[k]}</td><td><b>${f1(x.wt)}</b></td><td>${pct(x.ach)}</td><td>${f1(x.balk)}</td></tr>`;}
+  $('#c3-t2').innerHTML=h+'</tbody>';
+  const g1=parseFloat($('#c3-g1').value),g2=parseFloat($('#c3-g2').value),fx=ev3({arrival:'fixed'}).wt,rd=ev3({arrival:'random'}).wt;
+  let t='';if(isFinite(g1))t+=`你猜規律來等 ${g1} 分，實際 ${f1(fx)} 分。`;if(isFinite(g2))t+=`你猜隨機來等 ${g2} 分，實際 ${f1(rd)} 分。`;
+  if(t)t+=` 客人數一樣多，只是來的方式不同，等候就差了 ${f1(rd/Math.max(fx,0.1))} 倍。`;
+  $('#c3-gout').innerHTML=t;
 }
-function renderBars(){
-  const el=$('#d-bars'),W=1120,H=270,M={l:76,r:24,t:30,b:74};
-  if(!P5.bars){emptySVG(el,'計算中…');return;}
-  const ts=[...Object.keys(DIST),'one'],vals=ts.map(t=>P5.bars[t].wt),ymax=Math.max(...vals)*1.25;
-  const A=axes({W,H,M,x0:0,x1:1,y0:0,y1:ymax,noXTicks:true,yl:'平均總等候（分）'});let g=A.g;
-  const cw=(W-M.l-M.r)/5,bw=cw*0.5,b1=baseline1();
-  ts.forEach((t,i)=>{const x=M.l+cw*(i+0.5),on=t===P5.type,one=t==='one',v=vals[i];
-    const sdT=one?(b1.d2max-b1.d2min)/Math.sqrt(12):orderMom(t,P5.a,P5.b).sd;
-    g+=`<rect x="${x-bw/2}" y="${A.ys(v)}" width="${bw}" height="${H-M.b-A.ys(v)}" rx="6" fill="${on?COL.pri:one?'#fff':COL.lil}" ${one?`stroke="${COL.ink2}" stroke-width="2" stroke-dasharray="6 4"`:''}/>`;
-    g+=`<text x="${x}" y="${A.ys(v)-10}" text-anchor="middle" font-size="20" font-weight="900" fill="${on?COL.pdeep:COL.ink2}">${f1(v)} 分</text>`;
-    g+=`<text x="${x}" y="${H-M.b+22}" text-anchor="middle" font-size="17" font-weight="700" fill="${on?COL.pdeep:COL.ink}">${one?'每位都只點 1 杯':'每杯'+DIST[t]}</text>`;
-    g+=`<text x="${x}" y="${H-M.b+44}" text-anchor="middle" font-size="15" fill="${COL.ink2}">每單標準差 ${f2(sdT)} 分</text>`;
-    g+=`<text x="${x}" y="${H-M.b+64}" text-anchor="middle" font-size="15" fill="${COL.ink2}">超過 10 分 ${pct(P5.bars[t].over)}</text>`;});
-  el.innerHTML=g;
+function renderC3s3(){
+  const d=C3.dist,cv=DISTS[d].cv;
+  $$('#c3-dist button').forEach(b=>b.classList.toggle('on',b.dataset.dist===d));
+  renderC3Tiles({prepDist:d},'每杯：'+DISTS[d].n);
+  const r=mulberry32(999),vals=[];for(let i=0;i<4000;i++)vals.push(Math.min(9.9,cupTime(d,2.2,cv,U(r))));
+  const lo=quant(vals,.025),hi=quant(vals,.975);
+  $('#c3-dens-h').textContent=`一杯奶茶要做多久？（${DISTS[d].n}，平均 2.2 分鐘，抽 4,000 杯）`;
+  histChart($('#c3-dens'),{series:[{vals,color:COL.acc}],binW:0.2,xLabel:'每杯時間（分鐘；超過 10 分以 10 分計）',markers:[{x:2.2,label:'平均 2.2 分',color:COL.ink,dash:true}],yLabel:'杯數'});
+  const keys=Object.keys(DISTS);
+  barsChart($('#c3-dbar'),{bars:keys.map(k=>{const x=ev3({prepDist:k});return{v:x.wt,vt:f1(x.wt)+' 分',label:`${DISTS[k].n.replace('（對數常態）','')}\n變異係數 ${f2(DISTS[k].cv)}`,color:COL.acc,sel:k===d,dim:k!==d};}),yLabel:'平均總等候（分）',M:{l:70,r:20,t:34,b:64},lfs:17,vfs:19,y1:8});
+  $('#c3-dbar-h').textContent=`六種分配的平均總等候（來客：隨機；${src3()}）`;
+  const x=ev3({prepDist:d});
+  $('#c3-k3').innerHTML=`${DISTS[d].n}：變異係數 <b class="c-coral">${f2(cv)}</b><br><span style="font-size:.65em;font-weight:500">${cv?`95% 的杯落在 ${f1(lo)}–${f1(hi)} 分`:'每杯都剛好 2.2 分'}；平均等候 ${f1(x.wt)} 分</span>`;
 }
-function d5Change(full){P5.a=+$('#d-a').value;P5.b=+$('#d-b').value;if(P5.b<=P5.a+0.1){P5.b=+(P5.a+0.1).toFixed(2);$('#d-b').value=P5.b;}p5Samples();if(full)P5.bars=null;renderD();if(full)setTimeout(computeBars,20);}
-$('#d-a').addEventListener('input',()=>d5Change(false));$('#d-b').addEventListener('input',()=>d5Change(false));
-$('#d-a').addEventListener('change',()=>d5Change(true));$('#d-b').addEventListener('change',()=>d5Change(true));
-$$('[data-dt]').forEach(b=>b.addEventListener('click',()=>{P5.type=b.dataset.dt;$$('#d-types button').forEach(x=>x.classList.toggle('on',x.dataset.dt===P5.type));p5Samples();renderD();}));
+function renderC3s4(){
+  $$('#c3-cup button').forEach(b=>b.classList.toggle('on',b.dataset.cup===C3.cup));
+  renderC3Tiles({cup:C3.cup},C3.cup==='even'?'每單 2–3 杯':'每單 1–6 杯');
+  const mk=(P,seed)=>{const r=mulberry32(seed),out=[];for(let i=0;i<4000;i++){const n=pickIdx(P,U(r))+1;let s=0;for(let j=0;j<n;j++){const it=pickIdx(MENU_P,U(r));s+=cupTime('uniform',MENU[it].t,DISTS.uniform.cv,U(r));}out.push(s);}return out;};
+  const a=mk(CUPS,321),b=mk(CUP_EVEN,321);
+  histChart($('#c3-order'),{series:[{vals:a,color:COL.pri},{vals:b,color:COL.acc}],binW:0.5,xLabel:'每單調理時間（分鐘）',yLabel:'單數',markers:[{x:quant(a,.95),label:`1–6 杯：最慢 5% 超過 ${f1(quant(a,.95))} 分`,color:COL.pdeep,dash:true},{x:quant(b,.95),label:`2–3 杯：最慢 5% 超過 ${f1(quant(b,.95))} 分`,color:COL.deep,dash:true}]});
+  const x=ev3({cup:'mixed'}),y=ev3({cup:'even'});
+  $('#c3-k4').innerHTML=`1–6 杯 <b class="c-blue">${f1(x.wt)}</b> 分 → 2–3 杯 <b class="c-coral">${f1(y.wt)}</b> 分<br><span style="font-size:.65em;font-weight:500">平均杯數一樣，只是大單變少（${src3()}）</span>`;
+}
+const WATER=[
+  {o:{arrival:'fixed',prepDist:'fixed',cup:'even'},l:'全部規律\n（規律來、2–3 杯、每杯固定）'},
+  {o:{arrival:'random',prepDist:'fixed',cup:'even'},l:'＋客人\n隨機來'},
+  {o:{arrival:'random',prepDist:'fixed',cup:'mixed'},l:'＋杯數\n1–6 杯'},
+  {o:{arrival:'random',prepDist:'uniform',cup:'mixed'},l:'＋每杯\n快慢不同'},
+  {o:{arrival:'group',prepDist:'uniform',cup:'mixed'},l:'改成\n成群來',alt:true},
+  {o:{arrival:'peak',prepDist:'uniform',cup:'mixed'},l:'改成\n午餐尖峰',alt:true}];
+function renderWater(){
+  const v=WATER.map(w=>ev3(w.o).wt);
+  barsChart($('#c3-water'),{bars:WATER.map((w,i)=>({v:v[i],vt:f1(v[i])+' 分',label:w.l,color:w.alt?COL.acc:COL.pri})),yLabel:'平均總等候（分）',M:{l:70,r:20,t:40,b:80},y1:Math.ceil(Math.max(...v)*1.25)});
+  $('#c3-water-h').textContent=`波動一層一層加上去：平均總等候（利用率約 80%；${src3()}）`;
+  renderC3Tiles(WATER[3].o,'四種波動都有');
+  $('#c3-k5').innerHTML=`<table class="cmp"><thead><tr><th>加上的波動</th><th>多等幾分</th></tr></thead><tbody>
+    <tr><td>客人隨機來</td><td><b>${sgn(v[1]-v[0])}</b></td></tr><tr><td>杯數 1–6 杯</td><td><b>${sgn(v[2]-v[1])}</b></td></tr><tr><td>每杯快慢不同</td><td><b>${sgn(v[3]-v[2])}</b></td></tr></tbody></table>
+    <p style="margin:6px 0 0">完全沒有波動時，利用率 80% 也幾乎不用等（${f1(v[0])} 分）。<b class="c-coral">等候是波動造成的。</b></p>`;
+  $('#note3').innerHTML=`利用率 80%、完全規律時只要等 ${f1(v[0])} 分；加上真實的波動，就變成 ${f1(v[3])} 分。來客的波動影響最大，訂單大小其次，每杯快慢幾乎沒有影響。尖峰時產能又不夠，兩個問題疊在一起，所以現況才會這麼塞。`;
+}
+$$('#c3-arr button').forEach(b=>b.addEventListener('click',()=>{C3.arr=b.dataset.arr;renderC3s2();}));
+$$('#c3-dist button').forEach(b=>b.addEventListener('click',()=>{C3.dist=b.dataset.dist;renderC3s3();}));
+$$('#c3-cup button').forEach(b=>b.addEventListener('click',()=>{C3.cup=b.dataset.cup;renderC3s4();}));
+function renderC3(s){
+  if(s===1){renderStrip('fixed');renderC3Tiles({arrival:'fixed'},'固定間隔',true);}
+  if(s===2)renderC3s2();
+  if(s===3)renderC3s3();
+  if(s===4)renderC3s4();
+  if(s>=5)renderWater();
+}
 
 // ================================================================
-// 6 瓶頸與利用率
+// 第 4 章：管理工具（一次一個，和現況比較）
 // ================================================================
-const P6={rate:24,c1:1,c2:2,sweep:null,cur:null};
-function p6p(rate){return{...DEFAULT,arrMean:60/(rate||P6.rate),c1:P6.c1,c2:P6.c2};}
-function caps(){const m1=(DEFAULT.d1min+DEFAULT.d1max)/2,m2=cupMom(DEFAULT.cupP).EN*(DEFAULT.d2min+DEFAULT.d2max)/2;return{m1,m2,cap1:P6.c1*60/m1,cap2:P6.c2*60/m2};}
-function renderFlow(){
-  const {m1,m2,cap1,cap2}=caps(),lam=P6.rate,r1=lam/cap1,r2=lam/cap2,bn=r2>=r1?2:1,thru=Math.min(lam,cap1,cap2);
-  $('#u-rate-o').textContent=`${lam} 位`;
-  const el=$('#u-flow');let g='';
-  const arrow=(x1,x2,y)=>`<line x1="${x1}" x2="${x2-12}" y1="${y}" y2="${y}" stroke="${COL.axis}" stroke-width="5" stroke-linecap="round"/><path d="M${x2-14} ${y-11} L${x2} ${y} L${x2-14} ${y+11}Z" fill="${COL.axis}"/>`;
-  // 到達
-  g+=`<circle cx="92" cy="140" r="58" fill="#DDF3E7" stroke="${COL.good}" stroke-width="3"/><text x="92" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="${COL.ink}">顧客到達</text><text x="92" y="158" text-anchor="middle" font-size="24" font-weight="900" fill="${COL.ink}">${lam} 位/時</text>`;
-  g+=arrow(152,215,140);
-  const box=(x,title,c,mt,cap,r,isB)=>{const s=rhoState(r);let h=`<rect x="${x}" y="24" width="330" height="236" rx="16" fill="${isB?'#FFF8FC':'#fff'}" stroke="${isB?COL.acc:COL.line}" stroke-width="${isB?3.5:2}"/>`;
-    h+=`<text x="${x+20}" y="60" font-size="22" font-weight="900" fill="${COL.ink}">${title}</text>`;
-    if(isB)h+=`<rect x="${x+330-104}" y="38" width="88" height="30" rx="15" fill="${COL.acc}"/><text x="${x+330-60}" y="59" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" style="stroke:none">瓶頸</text>`;
-    h+=`<text x="${x+20}" y="94" font-size="17" fill="${COL.ink2}">${c} 人 × 每人每小時 ${f1(60/mt)} 位</text>`;
-    h+=`<text x="${x+20}" y="128" font-size="19" fill="${COL.ink}">產能 <tspan font-weight="900" font-size="24">${f1(cap)}</tspan> 位/時</text>`;
-    const bx=x+20,bw=290,fill=Math.min(1,r/1.3);
-    h+=`<rect x="${bx}" y="160" width="${bw}" height="26" rx="7" fill="${COL.wash}"/><rect x="${bx}" y="160" width="${bw*fill}" height="26" rx="7" fill="${stateCol[s[0]]}" fill-opacity=".85"/><line x1="${bx+bw/1.3}" x2="${bx+bw/1.3}" y1="152" y2="194" stroke="${COL.ink}" stroke-width="3"/><text x="${bx+bw/1.3}" y="212" text-anchor="middle" font-size="15" fill="${COL.ink2}">100%</text>`;
-    h+=`<text x="${x+20}" y="244" font-size="19" fill="${COL.ink}">利用率 ρ = <tspan font-weight="900" fill="${stateCol[s[0]]}">${Math.round(r*100)}%</tspan>　${s[1]}</text>`;return h;};
-  g+=box(220,'① 點餐櫃檯',P6.c1,m1,cap1,r1,bn===1);
-  g+=arrow(552,612,140);
-  g+=box(616,'② 飲料調理',P6.c2,m2,cap2,r2,bn===2);
-  g+=arrow(948,1000,140);
-  g+=`<text x="1060" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="${COL.ink}">產出</text><text x="1060" y="152" text-anchor="middle" font-size="22" font-weight="900" fill="${COL.ink}">${f1(thru)}</text><text x="1060" y="178" text-anchor="middle" font-size="16" fill="${COL.ink2}">位/時</text>`;
-  if(Math.max(r1,r2)>=1)g+=`<text x="1060" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="${COL.bad}">隊伍會</text><text x="1060" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="${COL.bad}">越排越長</text>`;
-  el.innerHTML=g;
-  const lamMin=(lam/60).toFixed(3);
-  $('#u-calc').innerHTML=`目前：λ = ${lam} ÷ 60 = ${lamMin} 位/分<br>櫃檯 ρ = ${f2(m1)} ÷ (${P6.c1} × ${f2(60/lam)}) = <span class="${r1>=0.9?'c-bad':'c-blue'}">${Math.round(r1*100)}%</span><br>調理 ρ = ${f2(m2)} ÷ (${P6.c2} × ${f2(60/lam)}) = <span class="${r2>=0.9?'c-bad':'c-blue'}">${Math.round(r2*100)}%</span>`;
+const TOOLS={
+  c2:{n:'調理加 1 人',f:p=>({...p,c2:p.c2+1})},
+  c1:{n:'櫃檯加 1 人',f:p=>({...p,c1:p.c1+1})},
+  kiosk:{n:'自助點餐機',f:p=>({...p,kiosk:1})},
+  sop:{n:'配方 SOP',f:p=>({...p,sop:true})},
+  sealer:{n:'自動封口機',f:p=>({...p,sealer:true})},
+  pre:{n:'大單預約',f:p=>({...p,pre:true})},
+  simplify:{n:'菜單簡化',f:p=>({...p,simplify:true})}};
+const T4={tool:'c2',guess:null};
+const STEP_TOOLS={2:['c2','c1'],3:['kiosk'],4:['sop','sealer'],5:['pre','simplify']};
+const ev4=k=>evalP(ENV0,k?TOOLS[k].f(PLAN0):PLAN0,BASE_N);
+$('#t4-guess').innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button class="btn" data-g4="${k}">${t.n}</button>`).join('');
+$$('[data-g4]').forEach(b=>b.addEventListener('click',()=>{T4.guess=b.dataset.g4;$$('[data-g4]').forEach(x=>x.classList.toggle('primary',x===b));}));
+function cmpRow(l,a,b,fmt,dfmt,good){const d=b-a,cls=Math.abs(d)<1e-9?'':((d>0)===good?'c-good':'c-bad');return `<tr><td>${l}</td><td>${fmt(a)}</td><td><b>${fmt(b)}</b></td><td class="${cls}"><b>${dfmt(d)}</b></td></tr>`;}
+function renderT4(s){
+  $('#t4-src').textContent=`現況與工具都用同一群客人：${srcTxt()}的平均。`;
+  const base=ev4(null);
+  if(s===1){
+    $('#t4-cmp').innerHTML=`<thead><tr><th></th><th>現況</th><th>加了工具</th><th>差異</th></tr></thead><tbody>
+      <tr><td>服務達成率</td><td>${pct(base.ach)}</td><td class="c-grey">選一個工具後顯示</td><td></td></tr><tr><td>每天利潤</td><td>${money(base.profit)}</td><td></td><td></td></tr></tbody>`;
+    $('#t4-leg').innerHTML=`<span><i class="sq" style="background:${COL.axis}"></i>現況</span>`;
+    histChart($('#t4-hist'),{series:[{vals:base.reps.map(r=>r.ach*100),color:COL.axis}],binW:2.5,xLabel:'該天的服務達成率（%）',markers:[{x:90,label:'目標 90%',color:COL.good,tcolor:COL.good},{x:base.ach*100,label:`現況平均 ${pct(base.ach)}`,color:COL.ink2,dash:true}]});
+    return;}
+  const list=STEP_TOOLS[s];if(!list)return;if(!list.includes(T4.tool))T4.tool=list[0];
+  $$(`#t4-seg${s} button`).forEach(b=>b.classList.toggle('on',b.dataset.tool===T4.tool));
+  const t=TOOLS[T4.tool],x=ev4(T4.tool),pc=v=>pct(v),mn=v=>money(v);
+  $('#t4-cmp').innerHTML=`<thead><tr><th></th><th>現況</th><th>${t.n}</th><th>差異</th></tr></thead><tbody>`+
+    cmpRow('服務達成率',base.ach,x.ach,pc,d=>pp(d),true)+cmpRow('平均總等候（分）',base.wt,x.wt,f1,d=>sgn(d),false)+cmpRow('看了就走（位／天）',base.balk,x.balk,f1,d=>sgn(d),false)+
+    cmpRow('每天營收',base.rev,x.rev,mn,sgnMoney,true)+cmpRow('人力＋設備',base.labor+base.equip,x.labor+x.equip,mn,sgnMoney,false)+cmpRow('每天利潤',base.profit,x.profit,mn,sgnMoney,true)+cmpRow('利潤（含商譽）',base.profitG,x.profitG,mn,sgnMoney,true)+'</tbody>';
+  $('#t4-leg').innerHTML=`<span><i class="sq" style="background:${COL.axis}"></i>現況</span><span><i class="sq" style="background:var(--blue)"></i>${t.n}</span>`;
+  histChart($('#t4-hist'),{series:[{vals:base.reps.map(r=>r.ach*100),color:COL.axis},{vals:x.reps.map(r=>r.ach*100),color:COL.pri}],binW:2.5,xLabel:'該天的服務達成率（%）',markers:[{x:90,label:'目標 90%',color:COL.good,tcolor:COL.good},{x:x.ach*100,label:`${t.n}：${pct(x.ach)}`,color:COL.pdeep,dash:true}]});
+  $('#t4-k'+s).innerHTML=`達成率 ${pct(base.ach)} → <b class="c-blue">${pct(x.ach)}</b><br><span style="font-size:.65em;font-weight:500">每天利潤 ${sgnMoney(x.profit-base.profit)}；含商譽 ${sgnMoney(x.profitG-base.profitG)}</span>`;
 }
-function computeSweep(){const rates=[];for(let r=10;r<=38;r+=2)rates.push(r);P6.sweep=rates.map(rt=>[rt,mean(runReps(p6p(rt),120,5000,10,100).map(x=>x.wt))]);}
-function computeCur(){P6.cur=mean(runReps(p6p(),120,5000,10,100).map(x=>x.wt));}
-function renderSweep(){
-  const el=$('#u-sweep');if(!P6.sweep){emptySVG(el,'計算中…');return;}
-  const {cap1,cap2}=caps(),bcap=Math.min(cap1,cap2),cap=60;
-  const ymax=Math.min(cap,Math.max(...P6.sweep.map(p=>p[1]),P6.cur||0)*1.08);
-  lineChart(el,{M:{l:76,r:24,t:20,b:76},series:[{pts:P6.sweep,color:COL.pri,dots:true,noEnd:true}],x0:10,x1:38,y0:0,y1:Math.max(5,ymax),xstep:4,xLabel:'每小時來客數（位）　　　　　桃紅色小字＝瓶頸站的利用率',yLabel:'平均總等候（分鐘）',
-    x2fmt:v=>`${Math.round(v/bcap*100)}%`,
-    vlines:[{x:bcap,label:`瓶頸利用率 100%（${f1(bcap)} 位/時）`,color:COL.ink2,tcolor:COL.ink}],
-    points:P6.cur!=null?[{x:P6.rate,y:Math.min(P6.cur,cap),color:COL.acc,tcolor:COL.deep,label:`目前 ${P6.rate} 位/時：平均等 ${f1(P6.cur)} 分`}]:[],
-    note:ymax>=cap?'超過 60 分鐘的點以 60 繪製':''});
+$$('[data-tool]').forEach(b=>b.addEventListener('click',()=>{T4.tool=b.dataset.tool;renderT4(st.s);}));
+function renderT4map(){
+  const base=ev4(null);
+  const rows=Object.keys(TOOLS).map(k=>{const x=ev4(k);return{k,n:TOOLS[k].n,da:x.ach-base.ach,dp:x.profit-base.profit,dg:x.profitG-base.profitG};});
+  const xa=rows.map(r=>r.da*100),ya=rows.map(r=>r.dp);
+  const x1=Math.ceil(Math.max(...xa)/5+0.5)*5,y0=Math.floor(Math.min(0,...ya)/200-0.5)*200,y1=Math.ceil(Math.max(0,...ya)/200+0.5)*200;
+  const best=rows.slice().sort((a,b)=>b.da-a.da)[0];
+  scatterChart($('#t4-map'),{x0:Math.min(0,Math.floor(Math.min(...xa)/5)*5),x1,y0,y1,xLabel:'服務達成率改善（百分點）',yLabel:'每天利潤增減（NT$，未計商譽）',ystep:200,
+    hlines:[{y:0,color:COL.ink2,label:'利潤不變'}],
+    pts:rows.map(r=>({x:r.da*100,y:r.dp,label:`${r.n}（${sgn(r.da*100)}，${sgnMoney(r.dp)}）`,color:r.k===T4.guess?COL.acc:COL.pri,r:r.k===best.k?13:10}))});
+  const sorted=rows.slice().sort((a,b)=>b.da-a.da);
+  $('#t4-rank').innerHTML=`<thead><tr><th>工具</th><th>達成率</th><th>利潤／天</th><th>含商譽</th></tr></thead><tbody>`+sorted.map(r=>`<tr class="${r.k===T4.guess?'cur':''}"><td>${r.n}</td><td><b>${sgn(r.da*100)}</b></td><td>${sgnMoney(r.dp)}</td><td>${sgnMoney(r.dg)}</td></tr>`).join('')+'</tbody>';
+  const g=T4.guess;
+  $('#t4-gout').innerHTML=g?(g===best.k?`你猜「${TOOLS[g].n}」，答對了！`:`你猜「${TOOLS[g].n}」；實際最能提高達成率的是「${best.n}」（${pp(best.da)}）。`)+`<br><span class="c-grey">達成率改善單位：百分點；利潤單位：NT$／天。</span>`:'<span class="c-grey">第 1 步沒有選；達成率改善單位：百分點。</span>';
 }
-function renderKingman(){
-  const el=$('#u-kingman'),P=DEFAULT,{EN,VN}=cupMom(P.cupP),mx=(P.d2min+P.d2max)/2,sx=sdOf(P.d2type,P.d2min,P.d2max);
-  const ts=EN*mx,cs2=(EN*sx*sx+VN*mx*mx)/(ts*ts),c=P6.c2,r=P6.rate/60*ts/c;
-  if(r>=1){el.innerHTML=`目前調理站利用率 ${Math.round(r*100)}% ≥ 100%，沒有穩態，等候會無限增加。`;return;}
-  const wq=ts/c*Math.pow(r,Math.sqrt(2*(c+1))-1)/(1-r)*(1+cs2)/2;
-  const wl=mean(simulate(p6p(),777,20000,true).map(x=>x.w2));
-  const night=mean(runReps(p6p(),120,5000,10,100).map(x=>x.w2));
-  el.innerHTML=`調理站：c = ${c}，ρ = ${f2(r)}，t<sub>s</sub> = ${f2(ts)} 分，c<sub>s</sub>² = ${f2(cs2)}（含杯數變異），假設 c<sub>a</sub>² = 1<br>近似公式：W<sub>q</sub> ≈ <span class="c-blue">${f1(wq)}</span> 分<br>長期營業模擬（連續 20,000 位顧客）的等餐等候：<span class="c-coral">${f1(wl)}</span> 分<br>一晚 100 位、從空店開始（120 晚平均）：${f1(night)} 分`;
-}
-function u6Change(full){P6.rate=+$('#u-rate').value;P6.c1=+$('#u-c1').value;P6.c2=+$('#u-c2').value;renderFlow();
-  if(full){P6.sweep=null;renderSweep();setTimeout(()=>{computeSweep();computeCur();renderSweep();renderKingman();},20);}else{computeCur();renderSweep();}}
-$('#u-rate').addEventListener('input',()=>u6Change(false));$('#u-rate').addEventListener('change',renderKingman);
-$('#u-c1').addEventListener('change',()=>u6Change(true));$('#u-c2').addEventListener('change',()=>u6Change(true));
 
 // ================================================================
-// 7 方案比較
+// 第 5、6 章：方案控制面板
 // ================================================================
-const C={A:{...DEFAULT},B:{...DEFAULT,c2:3},res:null,thr:10,view:'hist'};
-let pA,pB;
-function runCompare(){
-  const n=+$('#c-reps').value;C.thr=Math.max(1,+$('#c-thr').value||10);
-  const base=1000;const ra=runReps(C.A,n,base,C.thr,S.n),rb=runReps(C.B,n,base,C.thr,S.n);C.res={ra,rb,n};
-  renderCompare();
+const D5=300;
+function makePlanPanel(host,get,set){
+  const sel=(k,lab,lo,hi,unit)=>`<label class="pf"><span>${lab}</span><select class="sel" data-pk="${k}">${Array.from({length:hi-lo+1},(_,i)=>`<option value="${lo+i}">${lo+i} ${unit}</option>`).join('')}</select></label>`;
+  const chk=(k,lab)=>`<label class="chk pc"><input type="checkbox" data-pk="${k}"> ${lab}</label>`;
+  host.innerHTML=`<div class="pgrid">${sel('c1','櫃檯店員',1,3,'人')}${sel('kiosk','自助點餐機',0,2,'台')}${sel('c2','調理人員',1,4,'人')}</div><div class="pgrid2">${chk('sop','配方 SOP（150）')}${chk('sealer','自動封口機（250）')}${chk('pre','大單預約（250）')}${chk('simplify','菜單簡化（0）')}</div><p class="pcost" data-pcost></p>`;
+  const sync=()=>{const p=get();host.querySelectorAll('[data-pk]').forEach(el=>{if(el.type==='checkbox')el.checked=!!p[el.dataset.pk];else el.value=p[el.dataset.pk];});const lab=COST.labor*(p.c1+p.c2),eq=COST.kiosk*p.kiosk+(p.sop?COST.sop:0)+(p.sealer?COST.sealer:0)+(p.pre?COST.pre:0);host.querySelector('[data-pcost]').innerHTML=`每天人力 ${money(lab)}＋設備 ${money(eq)}＝<b>${money(lab+eq)}</b>`;};
+  host.querySelectorAll('[data-pk]').forEach(el=>el.addEventListener('change',()=>{const p={...get()};p[el.dataset.pk]=el.type==='checkbox'?el.checked:+el.value;set(p);sync();}));
+  sync();return sync;
 }
-function renderCompare(){
-  if(!C.res)return;const {ra,rb,n}=C.res;const wa=ra.map(r=>r.wt),wb=rb.map(r=>r.wt);
-  const rows=[
-    ['平均總等候（分）',mean(wa),mean(wb),f1,true],['中位數（分）',quant(wa,.5),quant(wb,.5),f1,true],['第 90 百分位（分）',quant(wa,.9),quant(wb,.9),f1,true],
-    ['點餐平均等候（分）',mean(ra.map(r=>r.w1)),mean(rb.map(r=>r.w1)),f1,true],['等餐平均等候（分）',mean(ra.map(r=>r.w2)),mean(rb.map(r=>r.w2)),f1,true],
-    [`等超過 ${C.thr} 分的顧客比例`,mean(ra.map(r=>r.over)),mean(rb.map(r=>r.over)),pct,true],
-    ['總人力（人）',C.A.c1+C.A.c2,C.B.c1+C.B.c2,v=>String(v),false],
-  ];
-  let h=`<thead><tr><th>指標（各 ${n} 晚）</th><th class="ca">A 方案</th><th class="cb">B 方案</th><th>差異（B − A）</th></tr></thead><tbody>`;
-  for(const [l,a,b,f,lowGood] of rows){const d=b-a;const col=Math.abs(d)<1e-9?'':((d<0)===lowGood?COL.good:COL.bad);
-    h+=`<tr><td>${l}</td><td class="ca">${f(a)}</td><td class="cb">${f(b)}</td><td style="color:${col};font-weight:700">${d>0?'+':''}${f===pct?((d*100).toFixed(1)+' 個百分點'):f(d)}</td></tr>`;}
-  $('#c-table').innerHTML=h+'</tbody>';
-  const diffs=wb.map((v,i)=>v-wa[i]);const [lo,hi]=ci95(diffs);
-  const sig=hi<0?'<b class="c-good">B 方案的平均總等候顯著較短。</b>':lo>0?'<b class="c-bad">B 方案的平均總等候顯著較長。</b>':'兩個方案的差異在統計上不顯著。';
-  $('#c-diff').innerHTML=`配對比較：平均差異 <b>${f1(mean(diffs))}</b> 分鐘，95% 信賴區間 <b>${f2(lo)}</b> 到 <b>${f2(hi)}</b> 分鐘。${sig}`;
-  const ma=mean(wa),mb=mean(wb);let cov=0;wa.forEach((v,i)=>cov+=(v-ma)*(wb[i]-mb));cov/=(n-1);const corr=sd(wa)&&sd(wb)?cov/(sd(wa)*sd(wb)):1;
-  $('#c-corr').textContent=`目前：A、B 每晚結果的相關係數 r = ${f2(corr)}；配對差異的標準差 ${f2(sd(diffs))} 分，若兩組各自獨立則約為 ${f2(Math.sqrt(sd(wa)**2+sd(wb)**2))} 分。`;
-  histChart($('#c-hist'),{series:[{vals:wa,color:COL.pri},{vals:wb,color:COL.acc}],binW:Math.max(0.5,niceStep(Math.max(...wa,...wb),30)),xLabel:'該晚平均總等候（分鐘）',
-    markers:[{x:ma,label:`A 平均 ${f1(ma)} 分`,color:COL.pri,tcolor:COL.pdeep,dash:true},{x:mb,label:`B 平均 ${f1(mb)} 分`,color:COL.acc,tcolor:COL.deep,dash:true}]});
-  const ua=rho(C.A),ub=rho(C.B);
-  $('#c-util').innerHTML=[['A 櫃檯',ua.r1,COL.pri],['A 調理',ua.r2,COL.pri],['B 櫃檯',ub.r1,COL.acc],['B 調理',ub.r2,COL.acc]].map(([l,r,c],i)=>{const s=rhoState(r);
-    return `<div class="ubar"><span><b>${l}</b></span><div class="track"><div class="fill" style="width:${Math.min(100,r/1.3*100)}%;background:${c}"></div><div class="hundred" style="left:${100/1.3}%"></div>${i===0?`<span class="hl" style="left:${100/1.3}%">100%</span>`:''}</div><span style="color:${stateCol[s[0]]};font-weight:700">${Math.round(r*100)}%</span></div>`;}).join('');
+const P5={plan:{...PLAN0},slots:{A:null,B:null,C:null},gw:true};
+const SLOTC={A:COL.pri,B:COL.acc,C:'#2E9D63'};
+const syncP5=makePlanPanel($('#shPlan5'),()=>P5.plan,p=>{P5.plan=p;renderP5();});
+function renderP5(){
+  const base=evalP(ENV0,PLAN0,D5),cur=evalP(ENV0,P5.plan,D5),g=P5.gw,pv=r=>g?r.profitG:r.profit;
+  $('#p5-tiles').innerHTML=tile('目前方案',planTxt(P5.plan).replace(/・/g,' '),`${srcN(D5)}`)+tile('15 分內取餐',pct(cur.ach),`現況 ${pct(base.ach)}`)+tile('平均總等候',f1(cur.wt),'分')+tile('看了就走',f1(cur.balk),'位／天')+tile('每天利潤',Math.round(cur.profit).toLocaleString(),`含商譽 ${Math.round(cur.profitG).toLocaleString()}`);
+  const pts=[{x:base.ach*100,y:pv(base),label:'現況',color:COL.axis,tcolor:COL.ink2}];
+  for(const k of ['A','B','C']){const p=P5.slots[k];if(!p)continue;const r=evalP(ENV0,p,D5);pts.push({x:r.ach*100,y:pv(r),label:`方案 ${k}`,color:SLOTC[k],tcolor:SLOTC[k]===COL.acc?COL.deep:SLOTC[k]});}
+  pts.push({x:cur.ach*100,y:pv(cur),label:'目前',color:COL.hi,stroke:COL.ink,sw:2.5,r:12});
+  const ys=pts.map(p=>p.y);
+  scatterChart($('#p5-map'),{x0:40,x1:100,y0:Math.floor(Math.min(...ys,0)/500)*500,y1:Math.ceil((Math.max(...ys)+300)/500)*500,xLabel:'服務達成率（%）',yLabel:g?'每天利潤（含商譽，NT$）':'每天利潤（NT$）',xstep:10,ystep:500,
+    vlines:[{x:90,color:COL.good,label:'目標 90%'}],hlines:[{y:0,color:COL.muted}],pts});
+  $('#p5-map-h').textContent=`方案地圖：服務達成率 vs. 每天利潤${g?'（含商譽）':''}`;
+  $('#p5-leg').innerHTML=`<span><i class="sq" style="background:${COL.hi};outline:2px solid ${COL.ink}"></i>目前調整中</span>`;
+  const cols=[['現況',PLAN0],...['A','B','C'].filter(k=>P5.slots[k]).map(k=>['方案 '+k,P5.slots[k]])];
+  const rs=cols.map(([,p])=>evalP(ENV0,p,D5));
+  const row=(l,f)=>`<tr><td>${l}</td>${rs.map((r,i)=>`<td>${f(r,cols[i][1])}</td>`).join('')}</tr>`;
+  $('#p5-cmp').innerHTML=`<thead><tr><th></th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
+    row('設定',(r,p)=>`<span style="font-size:.85em">${planTxt(p)}</span>`)+row('服務達成率',r=>`<b class="${r.ach>=0.9?'c-good':''}">${pct(r.ach)}</b>`)+row('平均等候／走掉',r=>`${f1(r.wt)} 分／${f1(r.balk)} 位`)+row('營收',r=>money(r.rev))+row('人力＋設備',r=>money(r.labor+r.equip))+row('利潤（含商譽）',r=>`<b>${money(r.profit)}</b>（${money(r.profitG)}）`)+'</tbody>';
 }
-const PRE={c2:a=>({...a,c2:Math.min(5,a.c2+1)}),c1:a=>({...a,c1:Math.min(3,a.c1+1)}),sealer:a=>({...a,d2min:+(a.d2min*0.8).toFixed(2),d2max:+(a.d2max*0.8).toFixed(2)}),
-  sop:a=>{const m=(a.d2min+a.d2max)/2,h=(a.d2max-a.d2min)/4;return{...a,d2min:+(m-h).toFixed(2),d2max:+(m+h).toFixed(2)};},peak:a=>({...a,arrMean:2}),same:a=>({...a})};
-function runCompareAsync(){$('#c-status').textContent='計算中…';setTimeout(()=>{runCompare();$('#c-status').textContent=`已更新（A、B 都從種子 1000 開始，共用同一組亂數）`;},20);}
-$$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{Object.assign(C.B,PRE[b.dataset.pre](C.A));pB.sync();runCompareAsync();}));
-$('#c-run').addEventListener('click',runCompareAsync);
-$$('[data-v7]').forEach(b=>b.addEventListener('click',()=>{C.view=b.dataset.v7;$$('[data-v7]').forEach(x=>x.classList.toggle('on',x===b));$('#c-histbox').hidden=C.view!=='hist';$('#c-utilbox').hidden=C.view!=='util';}));
+$$('[data-save]').forEach(b=>b.addEventListener('click',()=>{P5.slots[b.dataset.save]={...P5.plan};renderP5();}));
+$('#p5-clear').addEventListener('click',()=>{P5.slots={A:null,B:null,C:null};renderP5();});
+$('#p5-gw').addEventListener('change',e=>{P5.gw=e.target.checked;renderP5();});
 
 // ================================================================
-// 8 挑戰任務
+// 第 6 章：挑戰任務
 // ================================================================
-const CH_LIST=[
-  {id:'weekday',name:'平日晚間',arr:4,cup:CUPS,avg:3,thr:15,p:0.02,d:'平均每 4 分鐘 1 位（每小時約 15 位），平均每單 1.95 杯。目標：平均總等候 ≤ 3 分，等超過 15 分的顧客 ≤ 2%。'},
-  {id:'friday',name:'週五尖峰',arr:2,cup:CUPS,avg:3,thr:15,p:0.01,d:'下班人潮，平均每 2 分鐘 1 位（每小時約 30 位），平均每單 1.95 杯。目標：平均總等候 ≤ 3 分，超過 15 分的顧客 ≤ 1%。'},
-  {id:'promo',name:'買一送一活動',arr:1.6,cup:[0.15,0.40,0.25,0.20],avg:5,thr:15,p:0.05,d:'每 1.6 分鐘 1 位（每小時約 38 位），大家揪團買，平均每單 2.5 杯（1 杯 15%、2 杯 40%、3 杯 25%、4 杯 20%）。目標：平均總等候 ≤ 5 分，超過 15 分的顧客 ≤ 5%。'},
-];
-const H={ch:CH_LIST[1],last:null,log:[],c1:1,c2:2};
-$('#h-scen').innerHTML=CH_LIST.map((c,i)=>`<label><span><input type="radio" name="h-scen" value="${i}" ${c===H.ch?'checked':''}> <b>${c.name}</b></span><span class="d">每小時約 ${Math.round(60/c.arr)} 位</span></label>`).join('');
-$$('input[name=h-scen]').forEach(r=>r.addEventListener('change',()=>{H.ch=CH_LIST[+r.value];H.last=null;renderChallenge();}));
-$$('.stepper').forEach(sp=>{const k=sp.dataset.step,max=k==='c1'?3:5;const [dn,up]=sp.querySelectorAll('button');
-  dn.onclick=()=>{H[k]=Math.max(1,H[k]-1);$('#h-'+k).textContent=H[k];renderChallenge();};up.onclick=()=>{H[k]=Math.min(max,H[k]+1);$('#h-'+k).textContent=H[k];renderChallenge();};});
-function hPlan(){
-  const kiosk=$('#h-kiosk').checked,sealer=$('#h-sealer').checked,sop=$('#h-sop').checked;
-  let d2min=1.8,d2max=2.8;if(sealer){d2min*=0.8;d2max*=0.8;}
-  if(sop){const m=(d2min+d2max)/2,h=(d2max-d2min)/4;d2min=m-h;d2max=m+h;}
-  const p={arrMean:H.ch.arr,c1:H.c1,c2:H.c2,d1min:kiosk?0.5:1,d1max:kiosk?1.2:2,d1type:'uniform',d2min,d2max,d2type:'uniform',cupP:H.ch.cup};
-  const cost=(p.c1+p.c2)*1000+(kiosk?350:0)+(sealer?250:0)+(sop?150:0);
-  const eq=[kiosk&&'自助點餐機',sealer&&'自動封口機',sop&&'SOP 訓練'].filter(Boolean);
-  return{p,cost,eq};
+const SCN={
+  peak:{n:'午餐尖峰',s:'午餐尖峰',env:{...ENV0},d:'現況：12 點到 1 點是尖峰，來客是前後時段的 2 倍。'},
+  rain:{n:'下雨天外送單暴增',s:'下雨天外送',env:{...ENV0,cupP:CUPS_RAIN},d:'下雨天，外送平台的大單變多：來客數不變，但平均每單從 2.35 杯增加到約 3.2 杯。'},
+  viral:{n:'網紅打卡爆紅',s:'網紅爆紅',env:{...ENV0,mult:1.3},d:'網紅推薦後爆紅：每個時段的來客都變成 1.3 倍，每杯杯數不變。'}};
+const C6={scn:'peak',plan:{...PLAN0},log:{peak:[],rain:[],viral:[]},ref:{}};
+const D6=300;
+const syncP6=makePlanPanel($('#shPlan6'),()=>C6.plan,p=>{C6.plan=p;});
+function renderC6(){
+  const sc=SCN[C6.scn],log=C6.log[C6.scn],base=evalP(sc.env,PLAN0,D6);
+  $$('#c6-scn button').forEach(b=>b.classList.toggle('on',b.dataset.scn===C6.scn));
+  $('#c6-desc').innerHTML=`<b>${sc.n}</b>：${sc.d}<br>這個情境下，現況的達成率是 <b class="c-coral">${pct(base.ach)}</b>、每天利潤 ${money(base.profit)}。`;
+  $('#c6-fq').textContent=`設計方案並提交（${sc.n}）`;
+  const ok=log.filter(r=>r.ach>=0.9),best=ok.slice().sort((a,b)=>b.profit-a.profit)[0];
+  $('#c6-tiles').innerHTML=tile('情境',sc.s,sc.n===sc.s?'':sc.n)+tile('合格條件','≥ 90%','服務達成率')+tile('現況',pct(base.ach),`利潤 ${Math.round(base.profit).toLocaleString()}`)+tile('已提交',log.length+' 次',`合格 ${ok.length} 次`)+tile('你的最佳',best?Math.round(best.profit).toLocaleString():'—',best?`NT$／天；達成率 ${pct(best.ach)}`:'尚無合格方案');
+  const pts=[{x:base.ach*100,y:base.profit,label:'現況',color:COL.axis,tcolor:COL.ink2}];
+  log.forEach((r,i)=>pts.push({x:r.ach*100,y:r.profit,label:`#${i+1}`,color:r.ach>=0.9?COL.good:COL.acc,tcolor:r.ach>=0.9?COL.good:COL.deep,r:r===best?14:10}));
+  const ys=pts.map(p=>p.y);
+  scatterChart($('#c6-map'),{x0:Math.min(40,Math.floor(Math.min(...pts.map(p=>p.x))/10)*10),x1:100,y0:Math.floor(Math.min(...ys,0)/500)*500,y1:Math.ceil((Math.max(...ys)+300)/500)*500,xLabel:'服務達成率（%）',yLabel:'每天利潤（NT$，未計商譽）',xstep:10,ystep:500,vlines:[{x:90,color:COL.good,label:'合格線 90%'}],pts});
+  $('#c6-map-h').textContent=`你提交的方案（${sc.n}；綠點＝合格，桃紅點＝未達 90%；${srcN(D6)}）`;
+  $('#c6-log').innerHTML=log.length?`<thead><tr><th>#</th><th>方案</th><th>達成率</th><th>利潤</th></tr></thead><tbody>`+log.map((r,i)=>`<tr class="${r===best?'cur':''}"><td>${i+1}</td><td style="font-size:.85em">${planTxt(r.plan)}</td><td class="${r.ach>=0.9?'c-good':'c-bad'}"><b>${pct(r.ach)}</b></td><td>${Math.round(r.profit).toLocaleString()}</td></tr>`).join('')+'</tbody>':'';
+  const can=log.length>=3;$('#c6-ref-btn').disabled=!can;$('#c6-ref-st').textContent=can?'':`這個情境再提交 ${3-log.length} 次，就可以看參考答案。`;
+  renderRef();
 }
-function runChallenge(){
-  const pl=hPlan();const rs=runReps(pl.p,500,9000,H.ch.thr,S.n);const wt=rs.map(r=>r.wt);
-  const avg=mean(wt),over=mean(rs.map(r=>r.over)),[lo,hi]=ci95(wt);
-  H.last={...pl,ch:H.ch,avg,over,lo,hi,p90:quant(wt,.9),pass1:avg<=H.ch.avg,pass2:over<=H.ch.p,rho:rho(pl.p)};
-  H.log.unshift(H.last);renderChallenge();
+$$('#c6-scn button').forEach(b=>b.addEventListener('click',()=>{C6.scn=b.dataset.scn;renderC6();}));
+$('#c6-submit').addEventListener('click',()=>{$('#c6-status').textContent='計算中…';later(()=>{const r=evalP(SCN[C6.scn].env,C6.plan,D6);C6.log[C6.scn].push({plan:{...C6.plan},ach:r.ach,profit:r.profit,wt:r.wt});$('#c6-status').textContent=r.ach>=0.9?`合格！達成率 ${pct(r.ach)}，每天利潤 ${money(r.profit)}。`:`未達 90%（${pct(r.ach)}），再調整看看。`;renderC6();});});
+function allPlans(){const out=[];for(const c1 of [1,2])for(const kiosk of [0,1])for(const c2 of [2,3,4])for(let m=0;m<16;m++)out.push({c1,kiosk,c2,sop:!!(m&1),sealer:!!(m&2),pre:!!(m&4),simplify:!!(m&8)});return out;}
+function computeRef(scn,done){
+  const env=SCN[scn].env,plans=allPlans(),res=[];let i=0;
+  const step=()=>{const end=Math.min(plans.length,i+12);for(;i<end;i++){const r=evalP(env,plans[i],120);res.push({p:plans[i],ach:r.ach,profit:r.profit});}
+    $('#c6-ref-st').textContent=`搜尋中…已比較 ${i}／${plans.length} 個方案`;
+    if(i<plans.length){later(step);return;}
+    const cand=res.filter(r=>r.ach>=0.85).sort((a,b)=>b.profit-a.profit).slice(0,10).map(r=>{const x=evalP(env,r.p,D6);return{p:r.p,ach:x.ach,profit:x.profit,profitG:x.profitG,wt:x.wt};});
+    C6.ref[scn]=cand.filter(r=>r.ach>=0.9).sort((a,b)=>b.profit-a.profit).slice(0,3);$('#c6-ref-st').textContent=`已比較 ${plans.length} 個組合。`;done();};
+  step();
 }
-function cardText(){
-  const L=H.last;if(!L)return '按「模擬 500 晚並檢驗」之後，這裡會產生你的方案摘要卡。';
-  const why=$('#h-why').value.trim();
-  return `【Jodus 飲品店營運挑戰：${L.ch.name}】
-方案：櫃檯 ${L.p.c1} 人、調理 ${L.p.c2} 人；設備：${L.eq.length?L.eq.join('、'):'無'}
-每晚成本：NT$${L.cost.toLocaleString()}（教學用假設值）
-利用率：櫃檯 ${Math.round(L.rho.r1*100)}%、調理 ${Math.round(L.rho.r2*100)}%
-模擬 500 晚：平均總等候 ${f1(L.avg)} 分（95% 信賴區間 ${f1(L.lo)}–${f1(L.hi)}）；第 90 百分位 ${f1(L.p90)} 分
-等超過 ${L.ch.thr} 分的顧客比例：${pct(L.over)}
-達標情形：平均等候${L.pass1?'達標':'未達標'}（目標 ≤ ${L.ch.avg} 分）；尾端等候${L.pass2?'達標':'未達標'}（目標 ≤ ${L.ch.p*100}%）
-我的理由：${why||'（請填寫）'}`;
+function renderRef(){
+  const sc=SCN[C6.scn],ref=C6.ref[C6.scn],log=C6.log[C6.scn];
+  if(!ref){$('#c6-ref').innerHTML=`<div class="wip" style="min-height:420px"><p>${log.length>=3?'按右側「看參考答案」':'同一情境提交 3 次後，可以看參考答案'}</p></div>`;return;}
+  const ok=log.filter(r=>r.ach>=0.9).sort((a,b)=>b.profit-a.profit)[0];
+  $('#c6-ref').innerHTML=`<div class="sc-head">參考答案：${sc.n}<span>（達成率 ≥ 90% 中，每天利潤最高的三個組合；${srcN(D6)}）</span></div>
+  <table class="sc-t pl"><tr><th style="text-align:left">名次</th><th style="text-align:left">方案</th><th>達成率</th><th>平均等候</th><th>每天利潤</th><th>含商譽</th></tr>
+  ${ref.map((r,i)=>`<tr${i===0?' class="sum"':''}><td>${i+1}</td><td style="text-align:left">${planTxt(r.p)}</td><td>${pct(r.ach)}</td><td>${f1(r.wt)} 分</td><td>${money(r.profit)}</td><td>${money(r.profitG)}</td></tr>`).join('')}
+  ${ok?`<tr class="gw"><td>你</td><td style="text-align:left">${planTxt(ok.plan)}</td><td>${pct(ok.ach)}</td><td>${f1(ok.wt)} 分</td><td>${money(ok.profit)}</td><td></td></tr>`:''}</table>
+  <p style="margin-top:14px">${ok?(ref[0]&&ok.profit>=ref[0].profit-1?'你的方案和第一名一樣好！':`你的最佳方案和第一名每天差 ${money(ref[0].profit-ok.profit)}，一個月約 ${money((ref[0].profit-ok.profit)*26)}。`):'你在這個情境還沒有合格的方案，可以參考上面的組合再試一次。'}</p>`;
 }
-function renderChallenge(){
-  $('#h-scen-d').textContent=H.ch.d;
-  const pl=hPlan();$('#h-cost').textContent=`本方案每晚成本 NT$${pl.cost.toLocaleString()}（假設值）`;
-  const r=rho(pl.p),s1=rhoState(r.r1),s2=rhoState(r.r2);
-  const L=H.last;
-  if(L&&L.ch===H.ch){
-    $('#h-checks').innerHTML=`<span class="chip ${L.pass1?'good':'bad'}">平均總等候 ${f1(L.avg)} 分（目標 ≤ ${L.ch.avg}）${L.pass1?'達標':'未達標'}</span><span class="chip ${L.pass2?'good':'bad'}">超過 ${L.ch.thr} 分的顧客 ${pct(L.over)}（目標 ≤ ${L.ch.p*100}%）${L.pass2?'達標':'未達標'}</span><span class="chip ${L.pass1&&L.pass2?'good':'warn'}">${L.pass1&&L.pass2?'方案達標，試試看能不能更省':'尚未達標，先找出瓶頸'}</span>`;
-    $('#h-tiles').innerHTML=tile('每晚成本',`NT$${L.cost.toLocaleString()}`,'假設值')+tile('平均總等候',f1(L.avg),`分；95% 信賴區間 ${f1(L.lo)}–${f1(L.hi)}`)+tile('第 90 百分位',f1(L.p90),'分（最差 10% 的晚上）')+tile('櫃檯利用率',`${Math.round(L.rho.r1*100)}%`,rhoState(L.rho.r1)[1])+tile('調理利用率',`${Math.round(L.rho.r2*100)}%`,rhoState(L.rho.r2)[1]);
-  }else{$('#h-checks').innerHTML=`<span class="chip">尚未檢驗：調整方案後按「模擬 500 晚並檢驗」</span><span class="chip ${s1[0]}">目前櫃檯利用率 ${Math.round(r.r1*100)}% ${s1[1]}</span><span class="chip ${s2[0]}">目前調理利用率 ${Math.round(r.r2*100)}% ${s2[1]}</span>`;$('#h-tiles').innerHTML='';}
-  $('#h-card').textContent=cardText();
-  $('#h-log').innerHTML=H.log.length?`<thead><tr><th>情境</th><th>櫃檯</th><th>調理</th><th>設備</th><th>成本</th><th>平均等候</th><th>尾端比例</th><th>結果</th></tr></thead><tbody>`+H.log.map(l=>`<tr><td>${l.ch.name}</td><td>${l.p.c1}</td><td>${l.p.c2}</td><td style="text-align:left">${l.eq.join('、')||'—'}</td><td>${l.cost.toLocaleString()}</td><td>${f1(l.avg)}</td><td>${pct(l.over)}</td><td style="color:${l.pass1&&l.pass2?COL.good:COL.bad};font-weight:700">${l.pass1&&l.pass2?'達標':'未達標'}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="c-grey" style="text-align:left">還沒有紀錄</td></tr></tbody>';
-}
-['#h-kiosk','#h-sealer','#h-sop'].forEach(s=>$(s).addEventListener('change',renderChallenge));
-$('#h-why').addEventListener('input',()=>$('#h-card').textContent=cardText());
-$('#h-run').addEventListener('click',()=>{$('#h-run').disabled=true;setTimeout(()=>{runChallenge();$('#h-run').disabled=false;},20);});
-$('#h-copy').addEventListener('click',()=>copyText(cardText(),$('#h-copied')));
+$('#c6-ref-btn').addEventListener('click',()=>{if(C6.ref[C6.scn]){renderRef();return;}$('#c6-ref-btn').disabled=true;computeRef(C6.scn,()=>{$('#c6-ref-btn').disabled=false;renderRef();});});
 
 // ================================================================
-// 9 自我檢測
+// 第 7 章：自我檢測
 // ================================================================
 const QUIZ=[
- {q:'模擬 1,000 晚，平均總等候是 9 分鐘。下列何者正確？',o:['每位顧客大約都等 9 分鐘','承諾「10 分鐘內取餐」幾乎不會失敗','有些晚上、有些顧客會等得遠比 9 分鐘久，服務承諾要看尾端','只要再模擬一次，平均一定還是 9.0 分鐘'],a:2,
-  e:'平均數掩蓋了分配的形狀。等候時間右偏，第 90 百分位和等太久的比例才是訂服務承諾的依據。重新模擬時平均會稍微變動，所以要附上信賴區間。'},
- {q:'櫃檯利用率 60%、調理利用率 90%。只能多請一個人，放哪裡最有效？',o:['櫃檯，因為顧客一進門就看得到','調理區，因為它是瓶頸','兩邊都一樣，人數加總才重要','都不用加，因為兩站的利用率都低於 100%'],a:1,
-  e:'整個流程的產出由利用率最高的瓶頸決定。在非瓶頸的櫃檯加人，幾乎不會縮短等候（第 6 頁可以實際比較）。'},
- {q:'瓶頸站的利用率從 80% 提高到 90%，在其他條件不變下，等候時間大約會怎樣？',o:['增加約 12.5%，和來客量同比例','只增加 10 個百分點','大約增加一倍以上','幾乎不變，因為還沒到 100%'],a:2,
-  e:'等候和利用率是非線性關係。Kingman 公式中的 ρ/(1 − ρ) 從 0.8/0.2 = 4 變成 0.9/0.1 = 9，增加了 1.25 倍。越接近 100%，等候暴增得越快。'},
- {q:'來客間隔服從平均 3 分鐘的指數分配。下列何者正確？',o:['每 3 分鐘剛好來 1 位顧客','間隔一定不會超過 6 分鐘','一半的間隔比 3 分鐘短，一半比較長','大約 63% 的間隔比 3 分鐘短，偶爾會有很長的空檔'],a:3,
-  e:'指數分配右偏，中位數（約 2.08 分）小於平均數，所以超過一半（63.2%）的間隔比平均短；同時有長尾，約 13.5% 的間隔超過 6 分鐘。顧客因此常常「一陣一陣」湧進來。'},
- {q:'實施配方 SOP 後，平均調理時間不變，但時間的範圍縮小一半。等候會怎樣？',o:['不變，因為平均調理時間沒變','下降，因為服務時間的變異變小了','上升，因為店員被規定得太死','無法判斷，必須再增加人手才會改變'],a:1,
-  e:'變異本身就是成本，變異變小，等候就會下降。不過在這家店，每單時間的變異主要來自「杯數不同」，每杯時間的變異只占一小部分，所以 SOP 的效果其實很有限（第 4、6 頁可以實際比較）。'},
- {q:'方案比較時，A、B 兩個方案使用「共同隨機數」，主要目的是？',o:['讓 A、B 面對同樣的顧客與到達時間，差異只來自決策，比較更精確','讓模擬跑得比較快','保證 B 方案一定比較好','讓每一晚的結果都相同'],a:0,
-  e:'共同隨機數讓兩個方案的結果高度正相關，配對差異的變異數變小，用較少的模擬晚數就能得到較窄的信賴區間。'}
+ {q:'調理站的利用率只有 80%，為什麼客人還是要排隊？',o:['因為利用率要到 100% 才會開始排隊','因為客人來的時間、訂單大小有波動，忙的時候會一下子湧進好幾單','因為店員偷懶','因為 80% 的計算一定有錯'],a:1,
+  e:'第 3 章：完全規律時，利用率 80% 幾乎不用等；真正造成排隊的是波動。利用率越接近 100%，波動的影響越大。'},
+ {q:'尖峰時櫃檯利用率 119%、調理站 160%。只能多請一個人，放哪裡最有效？',o:['櫃檯，因為客人一進門就看得到','調理站，因為它是瓶頸','兩邊都一樣，總人數才重要','都不用加，買點餐機就好'],a:1,
+  e:'第 2、4 章：利用率最高的瓶頸決定整家店的產出。加在調理站，達成率的改善遠大於加在櫃檯。'},
+ {q:'為什麼自助點餐機不能完全取代櫃檯店員？',o:['點餐機太貴','點餐機比店員快太多','約 40% 的客人付現金，只能找店員','點餐機只能點純茶'],a:2,
+  e:'第 4 章：點餐機只能服務行動支付的客人，所以櫃檯至少要留 1 人。而且點餐機解決的是櫃檯，不是調理站這個瓶頸。'},
+ {q:'服務達成率的分母，為什麼要包含「看了就走」的客人？',o:['為了讓數字比較好看','因為他們也是到店的客人，沒被服務到就是沒有達成','因為他們等最久','因為法規規定'],a:1,
+  e:'第 1 章：如果只算有取餐的客人，排隊越嚴重、走掉的人越多，達成率反而可能看起來不差。把走掉的客人算進分母，才不會高估服務水準。'},
+ {q:'模擬 1 天和模擬 1,000 天，主要差在哪裡？',o:['1 天的結果比較準','1,000 天的平均更穩定，信賴區間更窄','兩者一定一樣','1,000 天會讓等候變短'],a:1,
+  e:'第 1 章：一天的結果受運氣影響很大。天數越多，平均越穩定；想讓區間縮小一半，天數要變成 4 倍。'},
+ {q:'這家店實施配方 SOP，讓每杯時間的波動減半。為什麼效果比「大單預約」小？',o:['因為 SOP 沒有用','因為每單有好幾杯、品項不同，每杯快慢會互相抵消；訂單大小的波動影響更大','因為 SOP 讓店員變慢','因為大單預約比較貴'],a:1,
+  e:'第 3、4 章：每杯快慢的波動影響最小，訂單大小（1–6 杯）的波動影響很大。大單預約直接拿掉最花時間的大單。'}
 ];
 let answered={};
 function buildQuiz(){answered={};
@@ -1539,32 +1891,71 @@ $('#quizBox').addEventListener('click',e=>{
   box.querySelectorAll('button').forEach((x,k)=>{if(k===q.a)x.classList.add('right');else if(k===j)x.classList.add('wrong');});
   const ex=box.querySelector('.exp');ex.classList.add('on');
   ex.innerHTML=`<strong>${j===q.a?'答對了。':'這題很多人會選錯，正確答案是 '+String.fromCharCode(65+q.a)+'。'}</strong> ${q.e}`;
-  if(Object.keys(answered).length===QUIZ.length){const c=Object.values(answered).filter(Boolean).length;$('#score').textContent=`完成！答對 ${c} / ${QUIZ.length} 題。`+(c<QUIZ.length?' 回到對應的分頁再操作一次，會更有感覺。':'');}
+  if(Object.keys(answered).length===QUIZ.length){const c=Object.values(answered).filter(Boolean).length;$('#score').textContent=`完成！答對 ${c} / ${QUIZ.length} 題。`;}
 });
 $('#quizReset').onclick=buildQuiz;
+buildQuiz();
 
 // ================================================================
-// 分頁
+// 章節＋步驟
 // ================================================================
-const st={tab:1,init:{}};
+const STEPS={1:7,2:4,3:6,4:6,5:3,6:3,7:1};
+const CH_MAX=Object.keys(STEPS).length;
+const st={ch:1,s:1};
 const tabs=$$('nav.tabs button');
-function setTab(n){
-  st.tab=n;tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==n));
-  $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel==n));
-  $$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane==n));
-  $('#main').classList.toggle('full',n===8);$('#main').classList.toggle('swap',n>=2&&n<=7);
-  if(n!==1&&A2.playing)setPlaying(false);
-  if(!st.init[n]){st.init[n]=true;
-    if(n===4){p5Samples();renderD();setTimeout(computeBars,30);}
-    if(n===5){renderFlow();renderSweep();setTimeout(()=>{computeSweep();computeCur();renderSweep();renderKingman();},30);}
-    if(n===6&&!C.res)runCompareAsync();
-    if(n===7&&!H.last){setTimeout(runChallenge,30);}
+function autoAct(ch,s){
+  if(ch===1){
+    if(s===1){setPlaying(false);A2.t=0;A2.pos.clear();A2.revealed=false;renderResult();renderLive();updateTable(false);}
+    else if(s===2){if($('#v1-anim').hidden)$('[data-v1="anim"]').click();A2.t=0;A2.pos.clear();A2.revealed=false;renderResult();$('#s-guess-out').textContent='';setPlaying(true);}
+    else setPlaying(false);
+    if(s===3){A2.t=busiestT();A2.pos.clear();let best=null;for(const c of A2.day)if(isLive(c)&&c.arrive<=A2.t&&A2.t<c.e2&&(!best||c.wt>best.wt))best=c;if(best)A2.sel=best.id;renderExplain();updateTable(false);renderLive();}
+    if(s===4){const b=A2.day.find(c=>c.balk);A2.t=b?b.arrive+0.05:busiestT();A2.pos.clear();renderBalk();renderLive();}
+    if(s===6){renderRepeat();renderRec();}
+    if(s===7)renderScore();
   }
-  if(n===2){syncRepeat();renderRepeat();}
-  window.scrollTo({top:0});$('.side').scrollTop=0;
+  if(ch===2){renderB();if(s<=2)renderCap(s===2);if(s===3)renderTimeline();if(s===4)renderBalkChart();}
+  if(ch===3)renderC3(s);
+  if(ch===4){if(s===6)renderT4map();else renderT4(s);}
+  if(ch===5)renderP5();
+  if(ch===6)renderC6();
 }
-tabs.forEach(b=>b.addEventListener('click',()=>setTab(+b.dataset.tab)));
-$('nav.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;let n=st.tab+(e.key==='ArrowRight'?1:-1);n=(n+7)%8+1;setTab(n);tabs[n-1].focus();});
+function goStep(ch,s){
+  ch=Math.max(1,Math.min(CH_MAX,ch));s=Math.max(1,Math.min(STEPS[ch],s));
+  if(ch!==1&&A2.playing)setPlaying(false);
+  st.ch=ch;st.s=s;
+  tabs.forEach(b=>b.setAttribute('aria-selected',+b.dataset.ch===ch));
+  $$('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.pane===ch));
+  $('#main').classList.toggle('full',ch===7);
+  $$('.step').forEach(el=>el.classList.toggle('on',+el.dataset.ch===ch&&+el.dataset.s===s));
+  const cur=$(`.step[data-ch="${ch}"][data-s="${s}"]`);
+  const used=new Set();
+  cur.querySelectorAll('.slot').forEach(sl=>{const sh=$('#'+sl.dataset.for);if(sh){sl.appendChild(sh);used.add(sh.id);}});
+  $$('.shared').forEach(sh=>{if(!used.has(sh.id))$('#holder').appendChild(sh);});
+  const pane=$(`.pane[data-pane="${ch}"]`);
+  if(pane){pane.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split(' ').includes(String(s));});
+    if(ch===1&&s<=5&&$('[data-v1="table"]').classList.contains('on')){$('#v1-anim').hidden=true;$('#v1-table').hidden=false;}else if(ch===1)$('#v1-table').hidden=true;}
+  $$('[data-tipch]').forEach(el=>{el.hidden=+el.dataset.tipch!==ch;});
+  const n=STEPS[ch];
+  $('#dots').innerHTML=Array.from({length:n},(_,i)=>`<button class="${i+1===s?'on':i+1<s?'done':''}" data-dot="${i+1}" aria-label="第 ${i+1} 步"></button>`).join('');
+  $$('#dots button').forEach(b=>b.onclick=()=>goStep(ch,+b.dataset.dot));
+  $('#stepTxt').textContent=`第 ${s} 步／共 ${n} 步`;
+  const last=s===n;
+  $('#nextStep').textContent=last?(ch<CH_MAX?'下一章 ▶':'完成'):'下一步 ▶';
+  $('#nextStep').disabled=last&&ch===CH_MAX;
+  $('#prevStep').disabled=ch===1&&s===1;
+  $('#side').scrollTop=0;window.scrollTo({top:0});
+  autoAct(ch,s);
+}
+function nextStep(){if(st.s<STEPS[st.ch])goStep(st.ch,st.s+1);else if(st.ch<CH_MAX)goStep(st.ch+1,1);}
+function prevStep(){if(st.s>1)goStep(st.ch,st.s-1);else if(st.ch>1)goStep(st.ch-1,STEPS[st.ch-1]);}
+tabs.forEach(b=>b.addEventListener('click',()=>goStep(+b.dataset.ch,1)));
+$('#nextStep').addEventListener('click',nextStep);
+$('#prevStep').addEventListener('click',prevStep);
+$('#n3-all').addEventListener('click',()=>{
+  setPlaying(false);
+  for(let k=0;k<3;k++)N3.res[k]=dayStats(simulate(S.env,S.plan,S.seed+k),S.plan,S.thr);
+  loadNight(2,false);A2.t=A2.end;A2.revealed=true;renderResult();renderLive();updateTable(false);
+});
 
 // ================= 16:9 縮放與全螢幕 =================
 const app=document.getElementById('app');
@@ -1579,21 +1970,24 @@ window.addEventListener('resize',fitStage);fitStage();
 function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
 $('#fsBtn').onclick=toggleFS;
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';setTimeout(fitStage,50);});
-document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();toggleFS();}});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();nextStep();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prevStep();}
+  else if(k==='f'||k==='F'){e.preventDefault();toggleFS();}
+});
 
 // ================= 啟動 =================
-renderOps();
-pA=makePanel($('#c-pa'),'A 方案',()=>C.A,()=>pA.sync(),'pa');
-pB=makePanel($('#c-pb'),'B 方案',()=>C.B,()=>pB.sync(),'pb');
-eButtons();eGen(200);
-newDay(true);
-{let bt=38,bc=-1;for(let t=20;t<=150;t+=0.5){let n=0;for(const c of A2.day)if(c.arrive<=t&&t<c.e2)n++;if(n>bc){bc=n;bt=t;}}A2.t=bt;A2.sel=pickInteresting();renderExplain();updateTable(false);}
-A2.revealed=false;renderResult();
-R.reps=runReps(S.p,100,S.seed,R.thr,S.n);R.curLab=setLabel(S.p);$('#r-set').textContent=R.curLab;renderRepeat();
-buildQuiz();renderChallenge();renderLive();
+renderChips();
+newDay(false);
+A2.revealed=false;renderResult();renderLive();
+goStep(1,1);
 requestAnimationFrame(frame);
+window.__jodus={simulate,dayStats,runReps,S,R,N3,A2,B,st,goStep,summarize,caps,ORD_STAFF,ORD_PREP,EN,CUP_T,get BASE(){return BASE;}};
 window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});});
 })();
+
 </script>
 </body>
 </html>
